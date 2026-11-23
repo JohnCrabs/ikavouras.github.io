@@ -3,7 +3,7 @@
   'use strict';
   const U = CF.util;
   const S = CF.synth;
-  const ALLOWED = new Set(['json', 'yaml', 'csv', 'txt']); // BIN deliberately excluded (security)
+  const ALLOWED = new Set(['json', 'jsonl', 'yaml', 'csv', 'txt']); // BIN deliberately excluded (security)
   let tab = 'local';
   let busy = false;
   let currentAbort = null;
@@ -31,7 +31,7 @@
     const fmt = $('sfFormat').value;
     for (const n of U.$$('.fmt-csv')) n.classList.toggle('hidden', fmt !== 'csv');
     for (const n of U.$$('.fmt-txt')) n.classList.toggle('hidden', fmt !== 'txt');
-    for (const n of U.$$('.fmt-tree')) n.classList.toggle('hidden', !(fmt === 'json' || fmt === 'yaml'));
+    for (const n of U.$$('.fmt-tree')) n.classList.toggle('hidden', !(fmt === 'json' || fmt === 'jsonl' || fmt === 'yaml'));
     const txtNoFields = fmt === 'txt' && $('sfTxtMode').value !== 'records';
     U.$('.fields-box').classList.toggle('hidden', txtNoFields);
     const p = CF.ai.PROVIDERS[$('aiProvider').value];

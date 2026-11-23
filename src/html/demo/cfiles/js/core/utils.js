@@ -60,7 +60,7 @@
   };
 
   U.MIME = {
-    json: 'application/json', yaml: 'application/yaml', csv: 'text/csv',
+    json: 'application/json', jsonl: 'application/jsonl', yaml: 'application/yaml', csv: 'text/csv',
     txt: 'text/plain', bin: 'application/octet-stream',
   };
 

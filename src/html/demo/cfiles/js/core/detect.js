@@ -12,6 +12,7 @@
   ]);
   const EXT_TYPE = {
     json: 'json', geojson: 'json', jsonc: 'json', webmanifest: 'json',
+    jsonl: 'jsonl', ndjson: 'jsonl', jsonlines: 'jsonl',
     yml: 'yaml', yaml: 'yaml',
     csv: 'csv', tsv: 'csv', tab: 'csv',
     txt: 'txt', log: 'txt', md: 'txt', ini: 'txt', cfg: 'txt', conf: 'txt', text: 'txt',
@@ -73,6 +74,12 @@
   /** Decide the type of a text. Returns {type, reason, delimiter?}. */
   D.sniffText = function (text, ext) {
     const byExt = EXT_TYPE[ext];
+    // A ".json" file that actually holds JSON Lines (a common mix-up).
+    if (byExt === 'json') {
+      let valid = true;
+      try { JSON.parse(text); } catch (e) { valid = false; }
+      if (!valid && CF.jsonl.looks(text)) return { type: 'jsonl', reason: `.${ext} file, but the content is JSON Lines (one JSON value per line)` };
+    }
     if (byExt) {
       const r = { type: byExt, reason: `by extension .${ext}` };
       if (byExt === 'csv') {
@@ -86,6 +93,7 @@
     if ((t[0] === '{' && t.endsWith('}')) || (t[0] === '[' && t.endsWith(']'))) {
       try { JSON.parse(t); return { type: 'json', reason: 'content is valid JSON' }; } catch (e) { /* not JSON */ }
     }
+    if (CF.jsonl.looks(text)) return { type: 'jsonl', reason: 'content is JSON Lines (one JSON value per line)' };
     if (D.looksYaml(text)) return { type: 'yaml', reason: 'content looks like YAML (key: value / - items)' };
     const s = CF.csv.sniff(text);
     if (s && s.columns >= 2) {

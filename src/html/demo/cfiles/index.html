@@ -4,33 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CFiles — Text &amp; Binary File Editor</title>
-  <meta name="description" content="CFiles: browser-based viewer and editor for JSON, YAML, CSV, TXT and BIN files, with synthetic data generation.">
+  <meta name="description" content="CFiles: browser-based viewer and editor for JSON, JSONL, YAML, CSV, TXT and BIN files, with synthetic data generation.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/styles.css?v=1.4">
+  <link rel="stylesheet" href="css/styles.css?v=1.5">
   <script>
     // Apply the saved theme before first paint to avoid a flash.
     try { var t = localStorage.getItem('cf.theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
   </script>
   <!-- YAML parser (js-yaml 4.1.0, MIT) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js" defer></script>
-  <script src="js/core/utils.js?v=1.4" defer></script>
-  <script src="js/core/csv.js?v=1.4" defer></script>
-  <script src="js/core/detect.js?v=1.4" defer></script>
-  <script src="js/viewers/tree.js?v=1.4" defer></script>
-  <script src="js/viewers/table.js?v=1.4" defer></script>
-  <script src="js/viewers/text.js?v=1.4" defer></script>
-  <script src="js/viewers/binary.js?v=1.4" defer></script>
-  <script src="js/synthetic/data-tables.js?v=1.4" defer></script>
-  <script src="js/synthetic/generator.js?v=1.4" defer></script>
-  <script src="js/synthetic/ai.js?v=1.4" defer></script>
-  <script src="js/synthetic/dialog.js?v=1.4" defer></script>
-  <script src="js/app.js?v=1.4" defer></script>
+  <script src="js/core/utils.js?v=1.5" defer></script>
+  <script src="js/core/csv.js?v=1.5" defer></script>
+  <script src="js/core/jsonl.js?v=1.5" defer></script>
+  <script src="js/core/detect.js?v=1.5" defer></script>
+  <script src="js/viewers/tree.js?v=1.5" defer></script>
+  <script src="js/viewers/table.js?v=1.5" defer></script>
+  <script src="js/viewers/text.js?v=1.5" defer></script>
+  <script src="js/viewers/binary.js?v=1.5" defer></script>
+  <script src="js/synthetic/data-tables.js?v=1.5" defer></script>
+  <script src="js/synthetic/generator.js?v=1.5" defer></script>
+  <script src="js/synthetic/ai.js?v=1.5" defer></script>
+  <script src="js/synthetic/dialog.js?v=1.5" defer></script>
+  <script src="js/app.js?v=1.5" defer></script>
 </head>
 <body>
   <header class="appbar">
     <div class="brand">
       <img src="assets/favicon.svg" alt="" width="26" height="26">
-      <span>CFiles</span> <span class="muted small" id="appVersion" title="App version">v1.4</span>
+      <span>CFiles</span> <span class="muted small" id="appVersion" title="App version">v1.5</span>
     </div>
     <nav class="actions" aria-label="Main actions">
       <button id="btnOpen" class="btn primary" title="Open files (Ctrl+O). You can also drop files or paste text.">Open…</button>
@@ -38,12 +39,13 @@
         <button id="btnNew" class="btn" aria-haspopup="true">New ▾</button>
         <div class="menu-list" id="menuNew" role="menu">
           <button data-new="json" role="menuitem">JSON document</button>
+          <button data-new="jsonl" role="menuitem">JSONL (JSON Lines)</button>
           <button data-new="yaml" role="menuitem">YAML document</button>
           <button data-new="csv" role="menuitem">CSV table</button>
           <button data-new="txt" role="menuitem">Text file</button>
         </div>
       </div>
-      <button id="btnSynth" class="btn accent" title="Generate synthetic JSON / YAML / CSV / TXT data">✨ Create Synthetic Files</button>
+      <button id="btnSynth" class="btn accent" title="Generate synthetic JSON / JSONL / YAML / CSV / TXT data">✨ Create Synthetic Files</button>
       <span class="vsep"></span>
       <button id="btnSave" class="btn" disabled title="Save / download (Ctrl+S)">Save</button>
       <div class="menu">
@@ -71,7 +73,7 @@
           <strong>Drop files here or click to open</strong>
           <span>…or paste text with <kbd>Ctrl</kbd>+<kbd>V</kbd></span>
           <span class="dz-types">
-            <span class="badge t-json">JSON</span><span class="badge t-yaml">YAML</span><span class="badge t-csv">CSV</span><span class="badge t-txt">TXT</span><span class="badge t-bin">BIN</span>
+            <span class="badge t-json">JSON</span><span class="badge t-jsonl">JSONL</span><span class="badge t-yaml">YAML</span><span class="badge t-csv">CSV</span><span class="badge t-txt">TXT</span><span class="badge t-bin">BIN</span>
           </span>
           <small>The file type is detected automatically and the matching viewer &amp; editor is loaded.</small>
         </button>
@@ -88,6 +90,7 @@
           <label class="viewas" title="Override the detected type">View as
             <select id="viewAs">
               <option value="json">JSON</option>
+              <option value="jsonl">JSONL</option>
               <option value="yaml">YAML</option>
               <option value="csv">CSV</option>
               <option value="txt">TXT</option>
@@ -126,6 +129,7 @@
           <label>Format
             <select id="sfFormat">
               <option value="json">JSON</option>
+              <option value="jsonl">JSONL</option>
               <option value="yaml">YAML</option>
               <option value="csv">CSV</option>
               <option value="txt">TXT</option>

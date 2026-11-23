@@ -198,6 +198,7 @@
     if (opts.format !== 'txt' && !opts.fields.length) throw new Error('Select at least one field.');
     switch (opts.format) {
       case 'json': return JSON.stringify(records(opts, r), null, 2) + '\n';
+      case 'jsonl': return CF.jsonl.stringify(records(opts, r));
       case 'yaml':
         if (!CF.util.hasYaml()) throw new Error('YAML library not loaded.');
         return jsyaml.dump(records(opts, r), { lineWidth: -1, noRefs: true });
@@ -209,7 +210,7 @@
         if (!opts.fields.length) opts.fields = PRESETS.people.fields;
         return txt(opts, r);
       default:
-        throw new Error('Synthetic generation is only available for JSON, YAML, CSV and TXT.');
+        throw new Error('Synthetic generation is only available for JSON, JSONL, YAML, CSV and TXT.');
     }
   }
 

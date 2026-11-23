@@ -39,6 +39,7 @@
 
   const FORMAT_RULES = {
     json: 'Return a single valid JSON document (RFC 8259). Use double quotes. No comments, no trailing commas.',
+    jsonl: 'Return JSON Lines (JSONL): exactly one complete, compact JSON object per line, one line per record. No enclosing array, no commas between lines, no blank lines.',
     yaml: 'Return a single valid YAML 1.2 document. Use 2-space indentation.',
     csv: 'Return valid RFC 4180 CSV with a header row in the first line. Quote fields that contain the delimiter, quotes or newlines.',
     txt: 'Return plain text only.',
@@ -50,7 +51,7 @@
       'You are a synthetic test-data generator. Produce realistic but entirely fictional data — never real people, ' +
       'real contact details or real personal identifiers. Use reserved example domains (example.com, example.org) for emails/URLs. ' +
       'Output ONLY the raw file content: no explanations, no markdown, no code fences.';
-    let user = `Create a ${format.toUpperCase()} file.\n${FORMAT_RULES[format]}\n`;
+    let user = `Create a ${format === 'jsonl' ? 'JSON Lines (.jsonl)' : format.toUpperCase()} file.\n${FORMAT_RULES[format]}\n`;
     if (format === 'csv' && delimiter && delimiter !== ',') user += `Use "${delimiter === '\t' ? 'TAB' : delimiter}" as the delimiter.\n`;
     if (format === 'json' || format === 'yaml') user += 'The root should be an array of records unless the description says otherwise.\n';
     user += `Number of records / entries: ${count}.\nLanguage for the text values: ${lang}.\n`;
@@ -194,6 +195,17 @@
       const j = Math.max(t.lastIndexOf(']'), t.lastIndexOf('}'));
       if (i > 0 || (j > -1 && j < t.length - 1)) t = t.slice(Math.max(0, i), j + 1);
       t = JSON.stringify(JSON.parse(t), null, 2); // validates + pretty prints
+    } else if (format === 'jsonl') {
+      // Models sometimes answer with a JSON array instead: accept it and convert.
+      let arr = null;
+      try { const whole = JSON.parse(t); if (Array.isArray(whole)) arr = whole; } catch (e) { /* not a single JSON value */ }
+      if (!arr) {
+        // Keep only lines that look like JSON records (drops stray chatter), then validate each one.
+        const lines = t.split(/\r?\n/).map((l) => l.trim()).filter((l) => l[0] === '{' || l[0] === '[');
+        if (!lines.length) throw new Error('The model did not return JSON Lines.');
+        arr = CF.jsonl.parse(lines.join('\n'));
+      }
+      t = CF.jsonl.stringify(arr).trimEnd();
     } else if (format === 'yaml') {
       if (CF.util.hasYaml()) jsyaml.load(t, { schema: jsyaml.CORE_SCHEMA });
     } else if (format === 'csv') {

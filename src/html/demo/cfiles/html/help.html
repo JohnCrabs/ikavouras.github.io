@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CFiles Help</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../css/styles.css?v=1.4">
+  <link rel="stylesheet" href="../css/styles.css?v=1.5">
   <script>try { var t = localStorage.getItem('cf.theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
   <style>
     body { overflow: auto; }
@@ -25,7 +25,7 @@
   </header>
   <main class="help">
     <h1>CFiles — Help</h1>
-    <p>CFiles is a browser-based viewer and editor for <b>JSON, YAML, CSV, TXT and BIN</b> files.
+    <p>CFiles is a browser-based viewer and editor for <b>JSON, JSONL, YAML, CSV, TXT and BIN</b> files.
       Everything runs locally in your browser: files are never uploaded anywhere.</p>
 
     <h2>Opening files</h2>
@@ -34,6 +34,7 @@
     <table>
       <tr><th>Type</th><th>How it is detected</th><th>Viewer / editor</th></tr>
       <tr><td><span class="badge t-json">JSON</span></td><td><code>.json</code> extension or content that parses as JSON</td><td>Key-value tree + raw source</td></tr>
+      <tr><td><span class="badge t-jsonl">JSONL</span></td><td><code>.jsonl/.ndjson</code>, or 2+ lines that are each a JSON object/array (also when a <code>.json</code> file actually holds JSON Lines)</td><td>Key-value tree (one item per line) + raw source; errors show the line number</td></tr>
       <tr><td><span class="badge t-yaml">YAML</span></td><td><code>.yml/.yaml</code> or mostly <code>key: value</code> / <code>- item</code> lines that parse as YAML</td><td>Key-value tree (list “-” markers shown as indented dashes) + raw source</td></tr>
       <tr><td><span class="badge t-csv">CSV</span></td><td><code>.csv/.tsv</code> or lines with a consistent delimiter (<code>, ; | tab</code>)</td><td>Editable table + raw source</td></tr>
       <tr><td><span class="badge t-txt">TXT</span></td><td>Any other text</td><td>Text editor with line numbers, find &amp; replace</td></tr>
@@ -41,7 +42,7 @@
     </table>
     <p>If the guess is wrong, use <b>View as</b> above the editor to pick another type.</p>
 
-    <h2>JSON &amp; YAML</h2>
+    <h2>JSON, JSONL &amp; YAML</h2>
     <ul>
       <li>Edit keys and values in place. Use the type selector (appears on hover) to change a value’s type.</li>
       <li><b>+</b> adds a key/item, <b>⧉</b> duplicates, <b>✕</b> deletes.</li>
@@ -66,7 +67,7 @@
     </ul>
 
     <h2>Create Synthetic Files</h2>
-    <p>Generates test data as <b>JSON, YAML, CSV or TXT</b>. Binary files are intentionally excluded for security reasons.</p>
+    <p>Generates test data as <b>JSON, JSONL, YAML, CSV or TXT</b>. Binary files are intentionally excluded for security reasons.</p>
     <ul>
       <li><b>Local generator</b> (offline): random combinations from built-in tables (English or Greek names, cities, products, logs…). Pick a preset or individual fields; an optional seed makes results repeatable.</li>
       <li><b>AI (LLM)</b>: describe the data in your own words. Calls go straight from your browser to the provider — no server is involved.

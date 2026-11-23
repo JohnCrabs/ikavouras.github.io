@@ -25,6 +25,7 @@
   --gutter: #f1f3f7;
   --t-json: #2563eb;
   --t-yaml: #c026d3;
+  --t-jsonl: #0d9488;
   --t-csv: #15803d;
   --t-txt: #64748b;
   --t-bin: #c2410c;
@@ -41,7 +42,7 @@
     --text: #e4e7ee; --muted: #949db0; --accent: #4c8dff; --accent-soft: #1a2a4a; --accent-2: #a078ff;
     --sel: #1f3b73; --sel-strong: #4c8dff; --mod: #6b4b0f; --hover: #1d2638; --match: #5a4a10;
     --code-bg: #12161d; --gutter: #171c25;
-    --t-json: #60a5fa; --t-yaml: #e879f9; --t-csv: #4ade80; --t-txt: #94a3b8; --t-bin: #fb923c;
+    --t-json: #60a5fa; --t-yaml: #e879f9; --t-jsonl: #2dd4bf; --t-csv: #4ade80; --t-txt: #94a3b8; --t-bin: #fb923c;
     --shadow: 0 10px 30px rgba(0, 0, 0, .5);
     color-scheme: dark;
   }
@@ -51,7 +52,7 @@
   --text: #e4e7ee; --muted: #949db0; --accent: #4c8dff; --accent-soft: #1a2a4a; --accent-2: #a078ff;
   --sel: #1f3b73; --sel-strong: #4c8dff; --mod: #6b4b0f; --hover: #1d2638; --match: #5a4a10;
   --code-bg: #12161d; --gutter: #171c25;
-  --t-json: #60a5fa; --t-yaml: #e879f9; --t-csv: #4ade80; --t-txt: #94a3b8; --t-bin: #fb923c;
+  --t-json: #60a5fa; --t-yaml: #e879f9; --t-jsonl: #2dd4bf; --t-csv: #4ade80; --t-txt: #94a3b8; --t-bin: #fb923c;
   --shadow: 0 10px 30px rgba(0, 0, 0, .5);
   color-scheme: dark;
 }
@@ -155,6 +156,7 @@ input, select, textarea, button { font: inherit; color: inherit; }
 }
 .badge.t-json { background: var(--t-json); }
 .badge.t-yaml { background: var(--t-yaml); }
+.badge.t-jsonl { background: var(--t-jsonl); }
 .badge.t-csv  { background: var(--t-csv); }
 .badge.t-txt  { background: var(--t-txt); }
 .badge.t-bin  { background: var(--t-bin); }

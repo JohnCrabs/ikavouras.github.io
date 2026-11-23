@@ -5,6 +5,7 @@
 
   const TYPES = {
     json: { label: 'JSON', ext: 'json', viewer: 'tree' },
+    jsonl: { label: 'JSONL', ext: 'jsonl', viewer: 'tree' },
     yaml: { label: 'YAML', ext: 'yaml', viewer: 'tree' },
     csv: { label: 'CSV', ext: 'csv', viewer: 'table' },
     txt: { label: 'TXT', ext: 'txt', viewer: 'text' },
@@ -12,6 +13,7 @@
   };
   const TEMPLATES = {
     json: '{\n  "name": "example",\n  "items": []\n}\n',
+    jsonl: '{"id": 1, "name": "example"}\n{"id": 2, "name": "example"}\n',
     yaml: 'name: example\nitems: []\n',
     csv: 'column1,column2,column3\n,,\n',
     txt: '',
@@ -184,9 +186,10 @@
   }
 
   const CONVERSIONS = {
-    json: [['yaml', 'YAML'], ['csv', 'CSV (array of objects)'], ['txt', 'Plain text']],
-    yaml: [['json', 'JSON'], ['csv', 'CSV (array of objects)'], ['txt', 'Plain text']],
-    csv: [['json', 'JSON (array of objects)'], ['yaml', 'YAML (array of objects)'], ['txt', 'Plain text']],
+    json: [['jsonl', 'JSONL (one array item per line)'], ['yaml', 'YAML'], ['csv', 'CSV (array of objects)'], ['txt', 'Plain text']],
+    jsonl: [['json', 'JSON (array)'], ['yaml', 'YAML (array)'], ['csv', 'CSV (objects)'], ['txt', 'Plain text']],
+    yaml: [['json', 'JSON'], ['jsonl', 'JSONL (one array item per line)'], ['csv', 'CSV (array of objects)'], ['txt', 'Plain text']],
+    csv: [['json', 'JSON (array of objects)'], ['jsonl', 'JSONL (one row per line)'], ['yaml', 'YAML (array of objects)'], ['txt', 'Plain text']],
     txt: [],
     bin: [],
   };
@@ -200,6 +203,7 @@
       else {
         const data = currentData(doc);
         if (target === 'json') out = JSON.stringify(data, null, 2) + '\n';
+        else if (target === 'jsonl') out = CF.jsonl.stringify(data);
         else if (target === 'yaml') {
           if (!U.hasYaml()) throw new Error('YAML library not loaded.');
           out = jsyaml.dump(data, { lineWidth: -1, noRefs: true, schema: jsyaml.CORE_SCHEMA });

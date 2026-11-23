@@ -54,7 +54,7 @@
     constructor(host, doc, ctx) {
       this.doc = doc;
       this.ctx = ctx;
-      this.fmt = doc.type; // 'json' | 'yaml'
+      this.fmt = doc.type; // 'json' | 'jsonl' | 'yaml'
       this.expanded = new WeakMap();
       this.limits = new WeakMap();
       this.defaultDepth = 2;
@@ -79,6 +79,10 @@
       if (this.fmt === 'json') {
         this.multi = false;
         this.root = { value: text.trim() === '' ? {} : JSON.parse(text) };
+      } else if (this.fmt === 'jsonl') {
+        // Each line is one record; the tree root is the list of lines.
+        this.multi = false;
+        this.root = { value: CF.jsonl.parse(text) };
       } else {
         const docs = [];
         jsyaml.loadAll(text, (d) => docs.push(d === undefined ? null : d), { schema: jsyaml.CORE_SCHEMA });
@@ -94,6 +98,7 @@
     serialize() {
       const v = this.root.value;
       if (this.fmt === 'json') return JSON.stringify(v, null, this.indent === 'tab' ? '\t' : Number(this.indent)) + '\n';
+      if (this.fmt === 'jsonl') return CF.jsonl.stringify(v, /\r\n/.test(this.doc.text || '') ? '\r\n' : '\n');
       const opts = { lineWidth: -1, noRefs: true, schema: jsyaml.CORE_SCHEMA, indent: 2 };
       if (this.multi && Array.isArray(v)) return v.map((d) => jsyaml.dump(d, opts)).join('---\n');
       return jsyaml.dump(v, opts);
@@ -128,6 +133,8 @@
           U.el('button', { class: 'btn sm', type: 'button', text: 'Format', title: 'Pretty-print into the source', onclick: () => this.reformat(false) }),
           U.el('button', { class: 'btn sm', type: 'button', text: 'Minify', onclick: () => this.reformat(true) }),
         );
+      } else if (this.fmt === 'jsonl') {
+        tb.append(U.el('button', { class: 'btn sm', type: 'button', text: 'Format', title: 'Normalise: one compact JSON record per line', onclick: () => this.reformat(false) }));
       } else {
         tb.append(U.el('button', { class: 'btn sm', type: 'button', text: 'Format', title: 'Re-emit normalised YAML', onclick: () => this.reformat(false) }));
       }
@@ -278,7 +285,7 @@
 
       // Key cell
       if (opts.isRoot) {
-        row.append(U.el('span', { class: 'tk root', text: this.multi ? `${v.length} documents` : 'root' }));
+        row.append(U.el('span', { class: 'tk root', text: this.multi ? `${v.length} documents` : this.fmt === 'jsonl' && Array.isArray(v) ? `${v.length} lines` : 'root' }));
       } else if (inArray) {
         // YAML "- " list marker shown as a visual gap/dash, plus the index.
         row.append(U.el('span', { class: 'tk idx', title: `Item #${key}` }, U.el('span', { class: 'dash' }), U.el('span', { class: 'n', text: key })));
