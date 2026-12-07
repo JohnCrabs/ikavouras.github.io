@@ -21,6 +21,7 @@
             { "label": "CFiles", "url": "src/html/demo/cfiles/index.html" },
             { "label": "CDev", "url": "src/html/demo/cdev/index.html" },
             { "label": "CTimeSheets", "url": "src/html/demo/ctimesheets/index.html" },
+            { "label": "CSurvey", "url": "src/html/demo/csurvey/index.html" },
             { "label": "CTopoSimulator", "url": "src/html/demo/ctoposim/index.html" },
             { "label": "CGeoRef", "url": "src/html/demo/cgeoref/index.html" }
         ]

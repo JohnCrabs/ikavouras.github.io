@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSurvey: όροι δόμησης και αποσπάσματα</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10.6.1/ol.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" hidden>
+  <symbol id="i-address" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-kaek" viewBox="0 0 24 24"><path d="M4 6l7-2 9 4-2 11-12 1z"/><path d="M9 10v5M9 12.5l3-2.5M9 12.5l3 2.5M15 10v5"/></symbol>
+  <symbol id="i-coords" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></symbol>
+  <symbol id="i-geometry" viewBox="0 0 24 24"><path d="M5 7l9-3 5 10-11 5z"/><circle cx="5" cy="7" r="1.8"/><circle cx="14" cy="4" r="1.8"/><circle cx="19" cy="14" r="1.8"/><circle cx="8" cy="19" r="1.8"/></symbol>
+  <symbol id="i-basemap" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 16.5l9 5 9-5"/></symbol>
+  <symbol id="i-custom" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-select" viewBox="0 0 24 24"><path d="M6 3l13 9-6 1 3.5 6-3 1.5-3.5-6-4 4z"/></symbol>
+  <symbol id="i-terms" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M4 14.5h16M11 9v11"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 15l5-5 4 4 3-3 4 4"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v4h4"/><path d="M9 11h7v6H9z"/></symbol>
+  <symbol id="i-ortho" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4M12 8v4.5l3 2"/></symbol>
+  <symbol id="i-forest" viewBox="0 0 24 24"><path d="M12 3l6 8h-3l4 6H5l4-6H6zM12 17v4"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 11h7M9 14h7M9 17h7M12 11v6"/></symbol>
+  <symbol id="i-dxf" viewBox="0 0 24 24"><path d="M4 20L17 7l3-3M4 20l1-5 11-11 4 4L9 19z"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M12 3v11M7.5 10l4.5 4.5 4.5-4.5M5 20h14"/></symbol>
+  <symbol id="i-png" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><circle cx="9" cy="10" r="1.6"/><path d="M5 18l5-5 3 3 3-4 4 5"/></symbol>
+  <symbol id="i-xlsx" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9l6 7M15 9l-6 7"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></symbol>
+</svg>
+<header id="ribbon">
+  <div class="brand">CSurvey<small>Όροι δόμησης</small></div>
+  <nav class="groups">
+    <div class="group" role="group" aria-label="Αναζήτηση">
+      <div class="tools">
+        <button type="button" class="tool" data-panel="address"><span class="ico"><svg aria-hidden="true"><use href="#i-address"/></svg></span>Διεύθυνση</button>
+        <button type="button" class="tool" data-panel="kaek"><span class="ico"><svg aria-hidden="true"><use href="#i-kaek"/></svg></span>ΚΑΕΚ</button>
+        <button type="button" class="tool" data-panel="coords"><span class="ico"><svg aria-hidden="true"><use href="#i-coords"/></svg></span>Συντεταγμένες</button>
+        <button type="button" class="tool" data-panel="geometry"><span class="ico"><svg aria-hidden="true"><use href="#i-geometry"/></svg></span>Γεωμετρία</button>
+      </div>
+      <span class="gname">Αναζήτηση</span>
+    </div>
+    <div class="group" role="group" aria-label="Χάρτης">
+      <div class="tools">
+        <button type="button" class="tool" data-panel="basemap"><span class="ico"><svg aria-hidden="true"><use href="#i-basemap"/></svg></span>Υπόβαθρα</button>
+        <button type="button" class="tool" data-panel="layers"><span class="ico"><svg aria-hidden="true"><use href="#i-layers"/></svg></span>Επίπεδα</button>
+        <button type="button" class="tool" data-panel="custom"><span class="ico"><svg aria-hidden="true"><use href="#i-custom"/></svg></span>Δικά μου</button>
+      </div>
+      <span class="gname">Χάρτης</span>
+    </div>
+    <div class="group" role="group" aria-label="Ακίνητο">
+      <div class="tools">
+        <button type="button" class="tool" id="btn-select" title="Κλικ σε οικόπεδο για επιλογή"><span class="ico"><svg aria-hidden="true"><use href="#i-select"/></svg></span>Επιλογή</button>
+        <button type="button" class="tool" id="btn-results"><span class="ico"><svg aria-hidden="true"><use href="#i-terms"/></svg></span>Όροι δόμησης</button>
+      </div>
+      <span class="gname">Ακίνητο</span>
+    </div>
+    <div class="group" role="group" aria-label="Προβολή">
+      <div class="tools">
+        <button type="button" class="tool" data-view="search"><span class="ico"><svg aria-hidden="true"><use href="#i-map"/></svg></span>Χάρτης</button>
+        <button type="button" class="tool" data-page="plan"><span class="ico"><svg aria-hidden="true"><use href="#i-plan"/></svg></span>Πολεοδομικό</button>
+        <button type="button" class="tool" data-page="ortho"><span class="ico"><svg aria-hidden="true"><use href="#i-ortho"/></svg></span>Ορθοφωτό</button>
+        <button type="button" class="tool" data-page="history"><span class="ico"><svg aria-hidden="true"><use href="#i-history"/></svg></span>Ιστορικό</button>
+        <button type="button" class="tool" data-page="forest"><span class="ico"><svg aria-hidden="true"><use href="#i-forest"/></svg></span>Δασικός</button>
+        <button type="button" class="tool" data-page="route"><span class="ico"><svg aria-hidden="true"><use href="#i-route"/></svg></span>Οδοιπορική</button>
+        <button type="button" class="tool" data-page="table"><span class="ico"><svg aria-hidden="true"><use href="#i-table"/></svg></span>Πίνακας</button>
+      </div>
+      <span class="gname">Προβολή</span>
+    </div>
+    <div class="group" role="group" aria-label="Εξαγωγή">
+      <div class="tools">
+        <button type="button" class="tool" id="btn-dxf"><span class="ico"><svg aria-hidden="true"><use href="#i-dxf"/></svg></span>DXF</button>
+        <button type="button" class="tool" id="x-pdf"><span class="ico"><svg aria-hidden="true"><use href="#i-pdf"/></svg></span>PDF</button>
+        <button type="button" class="tool" id="x-png"><span class="ico"><svg aria-hidden="true"><use href="#i-png"/></svg></span>PNG</button>
+        <button type="button" class="tool" id="btn-xlsx"><span class="ico"><svg aria-hidden="true"><use href="#i-xlsx"/></svg></span>Excel</button>
+        <button type="button" class="tool" data-panel="export"><span class="ico"><svg aria-hidden="true"><use href="#i-more"/></svg></span>Άλλα</button>
+      </div>
+      <span class="gname">Εξαγωγή</span>
+    </div>
+  </nav>
+</header>
+
+<div id="workspace">
+<main id="view-search">
+  <div id="map"></div>
+
+  <aside class="right" id="results-panel" hidden>
+    <div class="panel-head"><h2>Όροι δόμησης</h2><button type="button" id="results-close" aria-label="Κλείσιμο">✕</button></div>
+    <div id="empty" class="hint">Κάνε αναζήτηση με διεύθυνση, ΚΑΕΚ, συντεταγμένες ή γεωμετρία για να εμφανιστούν οι όροι δόμησης.</div>
+    <div id="results" hidden>
+      <section id="parcel-info"></section>
+      <section id="warnings"></section>
+      <section>
+        <h3>Πίνακας όρων δόμησης</h3>
+        <p class="hint">Όλα τα κελιά διορθώνονται με κλικ. Τα διορθωμένα σημειώνονται με κίτρινο.</p>
+        <div id="terms-table"></div>
+        <div class="row">
+          <button type="button" id="btn-reset-edits">Αναίρεση διορθώσεων</button>
+        </div>
+      </section>
+      <details>
+        <summary>Αποστάσεις δ, Δ και πρόσωπο</summary>
+        <div class="row">
+          <label>δ = <input id="d-a" type="number" step="0.1" value="2.5"> + <input id="d-b" type="number" step="0.01" value="0.05"> · Η</label>
+        </div>
+        <div class="row">
+          <label>Δ = <input id="D-a" type="number" step="0.1" value="3"> + <input id="D-b" type="number" step="0.01" value="0.10"> · Η</label>
+        </div>
+        <p class="hint">Πλευρές που βρίσκονται σε πρόσωπο (αθροίζονται):</p>
+        <div id="front-edges"></div>
+      </details>
+      <section>
+        <h3>Πηγές όρων</h3>
+        <p class="hint">Προεπιλέγεται η πιο πρόσφατη εγγραφή κάθε όρου. Άλλαξέ την αν ισχύει άλλη.</p>
+        <div id="rule-picks"></div>
+      </section>
+      <details>
+        <summary>Λοιπά στοιχεία περιοχής</summary>
+        <div id="other-info"></div>
+      </details>
+    </div>
+  </aside>
+</main>
+
+<main id="view-sheet" hidden>
+  <aside class="left wide">
+    <section>
+      <h3 id="page-name">Σελίδα</h3>
+      <label>Τίτλος <input id="s-title" data-keep></label>
+      <label data-for="plan route ortho history forest">Κλίμακα 1: <input id="s-scale" type="number" min="50" max="100000" step="1" list="scales" value="500"></label>
+      <datalist id="scales"><option value="200"><option value="500"><option value="1000"><option value="2000"><option value="5000"><option value="10000"></datalist>
+      <label>Προσανατολισμός
+        <select id="s-orient"><option value="portrait">Κατακόρυφος</option><option value="landscape">Οριζόντιος</option></select>
+      </label>
+      <label data-for="ortho history forest">Υπόβαθρο της σελίδας <select id="s-source"></select></label>
+      <label data-for="ortho history forest">Δασικός χάρτης
+        <select id="s-forest">
+          <option value="none">Χωρίς</option>
+          <option value="auto">Κυρωμένος, αλλιώς αναρτημένος</option>
+          <option value="kyr">Κυρωμένος</option>
+          <option value="anart">Αναρτημένος</option>
+          <option value="hist">Ιστορικός 1945-60</option>
+        </select>
+      </label>
+      <label class="inline" data-for="ortho history forest"><input type="checkbox" id="s-lines"> Ρυμοτομική και οικοδομική γραμμή</label>
+      <div data-for="plan">
+        <label class="inline"><input type="checkbox" id="s-bg"> Υπόβαθρο χάρτη μέσα στο διάγραμμα</label>
+      </div>
+      <div data-for="plan ortho history forest">
+        <label class="inline"><input type="checkbox" id="s-parcels" checked> Γειτονικά γεωτεμάχια</label>
+        <label class="inline"><input type="checkbox" id="s-lengths" checked> Μήκη πλευρών και κορυφές</label>
+        <label class="inline"><input type="checkbox" id="s-grid" checked> Σταυροί καννάβου ΕΓΣΑ87</label>
+        <label class="inline"><input type="checkbox" id="s-coords" checked> Πίνακας συντεταγμένων</label>
+      </div>
+      <div data-for="plan">
+        <label class="inline"><input type="checkbox" id="s-inset"> Πίνακας όρων μέσα στο διάγραμμα</label>
+      </div>
+    </section>
+
+    <section data-for="route">
+      <h3>Διαδρομή προς το οικόπεδο</h3>
+      <label>Αφετηρία (διεύθυνση ή τοποθεσία) <input id="r-query" placeholder="Πλατεία Συντάγματος, Αθήνα"></label>
+      <div class="row">
+        <button type="button" id="r-search">Εύρεση</button>
+        <button type="button" id="r-click">Κλικ στον χάρτη</button>
+        <button type="button" id="r-gps">Η θέση μου</button>
+      </div>
+      <div id="r-matches"></div>
+      <label>Μετακίνηση <select id="r-profile"><option value="car">Με αυτοκίνητο</option><option value="foot">Με τα πόδια</option></select></label>
+      <p id="r-summary" class="hint"></p>
+      <label class="inline"><input type="checkbox" id="r-fit" checked> Αυτόματη κλίμακα ώστε να χωράει η διαδρομή</label>
+      <label class="inline"><input type="checkbox" id="r-steps" checked> Οδηγίες διαδρομής στη σελίδα</label>
+    </section>
+
+    <section>
+      <h3>Πινακίδα</h3>
+      <label>Μελετητής <input id="s-engineer" data-keep></label>
+      <label>Εργοδότης / ιδιοκτήτης <input id="s-client" data-keep></label>
+      <label>Θέση / διεύθυνση <input id="s-place" data-keep></label>
+      <label>Ημερομηνία <input id="s-date" type="date"></label>
+      <label>Σημείωση
+        <textarea id="s-note" rows="3" data-keep>Στοιχεία από Ελληνικό Κτηματολόγιο και Ενιαίο Ψηφιακό Χάρτη ΤΕΕ, πληροφοριακού χαρακτήρα. Δεν υποκαθιστούν βεβαίωση όρων δόμησης της ΥΔΟΜ.</textarea>
+      </label>
+    </section>
+  </aside>
+  <div id="preview"></div>
+</main>
+
+  <div id="panel" hidden>
+    <div class="panel-head"><h2 id="panel-title"></h2><button type="button" id="panel-close" aria-label="Κλείσιμο">✕</button></div>
+    <div class="panel-body">
+      <div data-pane="address">
+        <label>Διεύθυνση ή τοποθεσία <input id="addr-in" placeholder="Βασιλέως Γεωργίου 39, Χαλάνδρι"></label>
+        <button type="button" id="btn-addr" class="primary">Αναζήτηση</button>
+        <p class="hint">Η διεύθυνση σε πηγαίνει στην περιοχή. Μετά κάνε κλικ στο σωστό οικόπεδο.</p>
+        <div id="addr-matches" class="matches"></div>
+      </div>
+
+      <div data-pane="kaek">
+        <label>ΚΑΕΚ <input id="kaek-in" placeholder="051470203010"></label>
+        <button type="button" id="btn-kaek" class="primary">Αναζήτηση</button>
+        <button type="button" id="btn-kaek-pick">Επιλογή με κλικ στον χάρτη</button>
+        <p class="hint">Ή απλώς κάνε κλικ σε οικόπεδο: τονίζεται με το ΚΑΕΚ του και επιλέγεται.</p>
+      </div>
+
+      <div data-pane="coords">
+        <label>Χ ΕΓΣΑ87 (μ.) <input id="pt-x" inputmode="decimal" placeholder="481500.00"></label>
+        <label>Υ ΕΓΣΑ87 (μ.) <input id="pt-y" inputmode="decimal" placeholder="4208000.00"></label>
+        <button type="button" id="btn-point" class="primary">Αναζήτηση</button>
+        <button type="button" id="btn-pick">Επιλογή με κλικ στον χάρτη</button>
+      </div>
+
+      <div data-pane="geometry">
+        <button type="button" id="btn-draw" class="primary">Σχεδίαση στον χάρτη</button>
+        <p class="hint">Διπλό κλικ για να κλείσει το πολύγωνο.</p>
+        <label>Αρχείο (txt, csv, dxf, kml, kmz, geojson, shp, zip)
+          <input type="file" id="file-in" accept=".txt,.csv,.dxf,.kml,.kmz,.geojson,.json,.shp,.zip">
+        </label>
+        <label>ή επικόλληση συντεταγμένων ΕΓΣΑ87
+          <textarea id="coords-in" rows="5" placeholder="1  481500.00  4208000.00&#10;2  481520.00  4208000.00&#10;3  481520.00  4208030.00"></textarea>
+        </label>
+        <button type="button" id="btn-coords">Δημιουργία πολυγώνου</button>
+        <div id="poly-choices" class="matches"></div>
+      </div>
+
+      <div data-pane="basemap">
+        <label>Υπόβαθρο <select id="basemap"></select></label>
+        <label class="inline">Διαφάνεια <input type="range" id="base-opacity" min="0" max="100" value="100"></label>
+      </div>
+
+      <div data-pane="layers"><div id="layer-list"></div></div>
+
+      <div data-pane="custom">
+      <label>Τύπος
+        <select id="cl-type"><option value="xyz">XYZ</option><option value="wms">WMS</option><option value="wmts">WMTS</option></select>
+      </label>
+      <label>Όνομα <input id="cl-name"></label>
+      <label>URL <input id="cl-url" placeholder="https://…/{z}/{x}/{y}.png"></label>
+      <button type="button" id="cl-caps" hidden>Φόρτωση επιπέδων της υπηρεσίας</button>
+      <label id="cl-layer-wrap" hidden>Επίπεδο <input id="cl-layer" list="cl-layer-list"><datalist id="cl-layer-list"></datalist></label>
+      <label class="inline"><input type="checkbox" id="cl-overlay"> Διαφανές επίθεμα πάνω από το υπόβαθρο</label>
+      <button type="button" id="cl-add">Προσθήκη και αποθήκευση</button>
+      <div id="cl-list"></div>
+      </div>
+
+      <div data-pane="export">
+        <div class="row">
+          <button type="button" id="x-pdf-all">PDF (όλες οι σελίδες)</button>
+          <button type="button" id="x-svg">SVG σελίδας</button>
+          <button type="button" id="btn-table-dxf">Πίνακας σε DXF</button>
+          <button type="button" id="btn-geojson">GeoJSON οικοπέδου</button>
+          <button type="button" id="btn-txt">Συντεταγμένες txt</button>
+        </div>
+        <label>Ανάλυση εικόνας PNG (dpi) <select id="s-dpi"><option>200</option><option selected>300</option><option>600</option></select></label>
+        <label class="inline">Ακτίνα DXF γύρω από το οικόπεδο <input id="radius" type="number" value="150" min="30" max="1000" step="10"> μ.</label>
+        <p class="hint">Τα PDF, PNG και SVG βγάζουν τη σελίδα που βλέπεις. Από τον χάρτη βγάζουν το πολεοδομικό.</p>
+        <p id="x-info" class="hint"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer><span id="status" role="status"></span></footer>
+
+<div id="render-host" aria-hidden="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/proj4@2.15.0/dist/proj4.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ol@10.6.1/dist/ol.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/svg2pdf.js@2.5.0/dist/svg2pdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/polygon-clipping@0.15.7/dist/polygon-clipping.umd.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/services.js"></script>
+<script src="js/map.js"></script>
+<script src="js/importers.js"></script>
+<script src="js/terms.js"></script>
+<script src="js/route.js"></script>
+<script src="js/sheet.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
