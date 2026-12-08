@@ -24,36 +24,55 @@
     ['OIK_TETRAGONA', 8, 'CONTINUOUS'], ['GEOTEMAXIA', 9, 'CONTINUOUS'], ['KAEK', 9, 'CONTINUOUS'],
     ['KOINOXRISTOI', 3, 'CONTINUOUS'], ['PEZODROMOI', 4, 'CONTINUOUS'], ['AIGIALOS_REMA', 4, 'CONTINUOUS'],
     ['PINAKAS', 7, 'CONTINUOUS'], ['DASIKOS_KYROMENOS', 3, 'CONTINUOUS'], ['DASIKOS_ANARTHMENOS', 94, 'CONTINUOUS'],
-    ['DASIKOS_1945_60', 40, 'CONTINUOUS']
+    ['DASIKOS_1945_60', 40, 'CONTINUOUS'],
+    ['SIMEIA', 1, 'CONTINUOUS'], ['ARITHMOI', 7, 'CONTINUOUS'], ['YPSOMETRA', 3, 'CONTINUOUS'], ['KODIKOI', 4, 'CONTINUOUS'],
+    ['GRAMMES', 5, 'CONTINUOUS']
   ];
 
-  function Dxf() {
+  X.Dxf = Dxf;
+
+  // Το DXF γράφεται σε Windows-1253, ώστε τα ελληνικά ονόματα layers να διαβάζονται από το CAD.
+  const CP1253 = new Map([...new TextDecoder('windows-1253').decode(Uint8Array.from({ length: 128 }, (_, i) => 128 + i))].map((c, i) => [c, 128 + i]));
+  const encode = s => Uint8Array.from(s, c => c.charCodeAt(0) < 128 ? c.charCodeAt(0) : CP1253.get(c) ?? 95);
+
+  // Όνομα layer αποδεκτό από DXF R12: χωρίς κενά και ειδικά σύμβολα, έως 31 χαρακτήρες.
+  X.layerName = s => [...String(s).trim().replace(/[\s<>\/\\":;?*|=,`'.]+/g, '_')].map(c => c.charCodeAt(0) < 128 || CP1253.has(c) ? c : '_').join('').slice(0, 31) || 'LAYER';
+
+  function Dxf(extraLayers = []) {
+    const layers = LAYERS.concat(extraLayers.filter(l => !LAYERS.some(k => k[0] === l[0])));
     const out = [];
+    const used = new Set();
     const ext = [Infinity, Infinity, -Infinity, -Infinity];
-    const g = (code, value) => out.push(String(code), String(value));
+    const g = (code, value) => { if (code === 8) used.add(value); out.push(String(code), String(value)); };
     const grow = p => { ext[0] = Math.min(ext[0], p[0]); ext[1] = Math.min(ext[1], p[1]); ext[2] = Math.max(ext[2], p[0]); ext[3] = Math.max(ext[3], p[1]); };
     const num = v => v.toFixed(3);
     return {
-      polyline(layer, pts, closed) {
-        const list = closed && pts.length > 1 && Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 1e-6 ? pts.slice(0, -1) : pts;
+      polyline(layer, pts, closed, decimals = 3) {
+        const list = closed && pts.length > 1 && Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 1e-9 ? pts.slice(0, -1) : pts;
         if (list.length < 2) return;
-        g(0, 'POLYLINE'); g(8, layer); g(66, 1); g(10, 0); g(20, 0); g(30, 0); g(70, closed ? 1 : 0);
-        for (const p of list) { grow(p); g(0, 'VERTEX'); g(8, layer); g(10, num(p[0])); g(20, num(p[1])); g(30, 0); }
+        const solid = list.every(p => p.length > 2); // με υψόμετρο σε όλες τις κορυφές: 3D πολυγραμμή
+        g(0, 'POLYLINE'); g(8, layer); g(66, 1); g(10, 0); g(20, 0); g(30, 0); g(70, (closed ? 1 : 0) + (solid ? 8 : 0));
+        for (const p of list) {
+          grow(p);
+          g(0, 'VERTEX'); g(8, layer); g(10, p[0].toFixed(decimals)); g(20, p[1].toFixed(decimals)); g(30, solid ? num(p[2]) : 0);
+          if (solid) g(70, 32);
+        }
         g(0, 'SEQEND'); g(8, layer);
       },
-      text(layer, p, height, value, rotation = 0, center = false) {
+      text(layer, p, height, value, rotation = 0, center = false, z = 0, decimals = 3) {
         grow(p);
-        g(0, 'TEXT'); g(8, layer); g(10, num(p[0])); g(20, num(p[1])); g(30, 0); g(40, num(height)); g(1, dxfText(value));
+        g(0, 'TEXT'); g(8, layer); g(10, p[0].toFixed(decimals)); g(20, p[1].toFixed(decimals)); g(30, num(z)); g(40, height.toFixed(Math.max(3, decimals))); g(1, dxfText(value));
         if (rotation) g(50, num(rotation));
         g(7, 'STANDARD');
-        if (center) { g(72, 1); g(11, num(p[0])); g(21, num(p[1])); g(31, 0); }
+        if (center) { g(72, 1); g(11, p[0].toFixed(decimals)); g(21, p[1].toFixed(decimals)); g(31, num(z)); }
       },
-      point(layer, p) { grow(p); g(0, 'POINT'); g(8, layer); g(10, num(p[0])); g(20, num(p[1])); g(30, 0); },
-      toString() {
+      point(layer, p, z = 0, decimals = 3) { grow(p); g(0, 'POINT'); g(8, layer); g(10, p[0].toFixed(decimals)); g(20, p[1].toFixed(decimals)); g(30, num(z)); },
+      toBytes() {
         const head = [];
         const h = (code, value) => head.push(String(code), String(value));
         h(0, 'SECTION'); h(2, 'HEADER');
         h(9, '$ACADVER'); h(1, 'AC1009');
+        h(9, '$DWGCODEPAGE'); h(3, 'ANSI_1253');
         h(9, '$EXTMIN'); h(10, num(ext[0] === Infinity ? 0 : ext[0])); h(20, num(ext[1] === Infinity ? 0 : ext[1]));
         h(9, '$EXTMAX'); h(10, num(ext[2] === -Infinity ? 0 : ext[2])); h(20, num(ext[3] === -Infinity ? 0 : ext[3]));
         h(9, '$LTSCALE'); h(40, '1.0');
@@ -63,15 +82,16 @@
         h(0, 'LTYPE'); h(2, 'CONTINUOUS'); h(70, 0); h(3, 'Solid line'); h(72, 65); h(73, 0); h(40, '0.0');
         h(0, 'LTYPE'); h(2, 'DASHED'); h(70, 0); h(3, '__ __ __'); h(72, 65); h(73, 2); h(40, '1.5'); h(49, '1.0'); h(49, '-0.5');
         h(0, 'ENDTAB');
-        h(0, 'TABLE'); h(2, 'LAYER'); h(70, LAYERS.length);
-        for (const [name, color, type] of LAYERS) { h(0, 'LAYER'); h(2, name); h(70, 0); h(62, color); h(6, type); }
+        const present = layers.filter(l => used.has(l[0]));
+        h(0, 'TABLE'); h(2, 'LAYER'); h(70, present.length);
+        for (const [name, color, type] of present) { h(0, 'LAYER'); h(2, name); h(70, 0); h(62, color); h(6, type); }
         h(0, 'ENDTAB');
         h(0, 'TABLE'); h(2, 'STYLE'); h(70, 1);
         h(0, 'STYLE'); h(2, 'STANDARD'); h(70, 0); h(40, '0.0'); h(41, '1.0'); h(50, '0.0'); h(71, 0); h(42, '2.5'); h(3, 'arial.ttf'); h(4, '');
         h(0, 'ENDTAB');
         h(0, 'ENDSEC');
         h(0, 'SECTION'); h(2, 'ENTITIES');
-        return head.concat(out, ['0', 'ENDSEC', '0', 'EOF', '']).join('\r\n');
+        return encode(head.concat(out, ['0', 'ENDSEC', '0', 'EOF', '']).join('\r\n'));
       }
     };
   }
@@ -138,7 +158,7 @@
     }
     dxf.text('OIKOPEDO', c, th, 'Ε = ' + data.area.toFixed(2) + ' τ.μ.', 0, true);
     dxf.text('PINAKAS', [ctx.bbox[0], ctx.bbox[1] - th * 3], th, CS.config.credit);
-    return dxf.toString();
+    return dxf.toBytes();
   };
 
   // Πίνακας όρων ως γραμμές και κείμενα, δίπλα στο οικόπεδο, σε μέγεθος για την κλίμακα.
@@ -179,7 +199,7 @@
       if (r.merged) row([r.label, r.a], [cols[0], cols[1] + cols[2]]);
       else row([r.label, r.a, r.b], cols);
     }
-    return dxf.toString();
+    return dxf.toBytes();
   };
 
   // ---------- Σελίδες ----------

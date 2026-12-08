@@ -17,6 +17,9 @@
   <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 16.5l9 5 9-5"/></symbol>
   <symbol id="i-custom" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
   <symbol id="i-select" viewBox="0 0 24 24"><path d="M6 3l13 9-6 1 3.5 6-3 1.5-3.5-6-4 4z"/></symbol>
+  <symbol id="i-points" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="17" cy="5" r="2"/><circle cx="10" cy="13" r="2"/><path d="M4 20h14M15 17l3 3-3 3"/></symbol>
+  <symbol id="i-shapes" viewBox="0 0 24 24"><path d="M3 17l5-11 7 5 6-7"/><path d="M9 15h11v6H7z"/></symbol>
+  <symbol id="i-measure" viewBox="0 0 24 24"><path d="M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l3 3M13 6l2 2"/></symbol>
   <symbol id="i-terms" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M4 14.5h16M11 9v11"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 15l5-5 4 4 3-3 4 4"/></symbol>
   <symbol id="i-plan" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v4h4"/><path d="M9 11h7v6H9z"/></symbol>
@@ -48,6 +51,7 @@
         <button type="button" class="tool" data-panel="basemap"><span class="ico"><svg aria-hidden="true"><use href="#i-basemap"/></svg></span>Υπόβαθρα</button>
         <button type="button" class="tool" data-panel="layers"><span class="ico"><svg aria-hidden="true"><use href="#i-layers"/></svg></span>Επίπεδα</button>
         <button type="button" class="tool" data-panel="custom"><span class="ico"><svg aria-hidden="true"><use href="#i-custom"/></svg></span>Δικά μου</button>
+        <button type="button" class="tool" data-panel="measure" title="Μέτρηση αποστάσεων και εμβαδών"><span class="ico"><svg aria-hidden="true"><use href="#i-measure"/></svg></span>Μέτρηση</button>
       </div>
       <span class="gname">Χάρτης</span>
     </div>
@@ -57,6 +61,13 @@
         <button type="button" class="tool" id="btn-results"><span class="ico"><svg aria-hidden="true"><use href="#i-terms"/></svg></span>Όροι δόμησης</button>
       </div>
       <span class="gname">Ακίνητο</span>
+    </div>
+    <div class="group" role="group" aria-label="Σχεδίαση">
+      <div class="tools">
+        <button type="button" class="tool" data-panel="points" title="Επεξεργασία και μετατροπή σημείων"><span class="ico"><svg aria-hidden="true"><use href="#i-points"/></svg></span>Σημεία</button>
+        <button type="button" class="tool" data-panel="draw" title="Γραμμές και πολύγωνα"><span class="ico"><svg aria-hidden="true"><use href="#i-shapes"/></svg></span>Σχήματα</button>
+      </div>
+      <span class="gname">Σχεδίαση</span>
     </div>
     <div class="group" role="group" aria-label="Προβολή">
       <div class="tools">
@@ -83,9 +94,37 @@
   </nav>
 </header>
 
+<div id="drawbar" role="toolbar" aria-label="Εργαλεία σχεδίασης" hidden>
+  <button type="button" data-mode="select">Επιλογή</button>
+  <button type="button" data-mode="line">Νέα γραμμή</button>
+  <button type="button" data-mode="polygon">Νέο πολύγωνο</button>
+  <button type="button" data-mode="vertex">Κορυφές</button>
+  <button type="button" data-mode="move">Μετακίνηση</button>
+  <span class="sep"></span>
+  <button type="button" id="d-delete">Διαγραφή</button>
+  <button type="button" id="d-undo">Αναίρεση</button>
+  <button type="button" id="d-unselect">Καθαρισμός επιλογής</button>
+  <button type="button" id="d-zoom">Ζουμ σε αυτά</button>
+  <button type="button" id="d-terms">Όροι δόμησης πολυγώνου</button>
+  <label class="inline"><input type="checkbox" id="d-snap" checked> Έλξη (snap)</label>
+</div>
+
 <div id="workspace">
 <main id="view-search">
   <div id="map"></div>
+
+  <div id="attr-table" hidden>
+    <div class="attr-head">
+      <strong>Πίνακας ιδιοτήτων</strong>
+      <span id="d-count" class="hint"></span>
+      <input id="d-search" type="search" placeholder="Αναζήτηση" aria-label="Αναζήτηση σχήματος">
+      <button type="button" id="d-field">+ Πεδίο</button>
+      <button type="button" id="d-prev" aria-label="Προηγούμενη σελίδα">‹</button>
+      <button type="button" id="d-next" aria-label="Επόμενη σελίδα">›</button>
+      <button type="button" id="d-collapse" aria-expanded="true">Σύμπτυξη</button>
+    </div>
+    <div id="d-table"></div>
+  </div>
 
   <aside class="right" id="results-panel" hidden>
     <div class="panel-head"><h2>Όροι δόμησης</h2><button type="button" id="results-close" aria-label="Κλείσιμο">✕</button></div>
@@ -246,6 +285,87 @@
       <div id="cl-list"></div>
       </div>
 
+      <div data-pane="points">
+        <label>Αρχείο σημείων (csv, txt, xlsx, dxf, shp/zip, kml, kmz, gpx, geojson)
+          <input type="file" id="p-file" accept=".csv,.txt,.asc,.xyz,.pts,.xlsx,.xls,.ods,.dxf,.shp,.zip,.kml,.kmz,.gpx,.geojson,.json">
+        </label>
+        <button type="button" id="p-new">Νέα κενή λίστα</button>
+        <div id="p-body" hidden>
+          <details id="p-mapping">
+            <summary>Στήλες του αρχείου</summary>
+            <div id="p-columns" class="two"></div>
+          </details>
+          <label>Σύστημα των σημείων <select id="p-from"></select></label>
+          <p id="p-info" class="hint" role="status"></p>
+          <div class="row">
+            <button type="button" id="p-add">Νέο σημείο</button>
+            <button type="button" id="p-add-map" aria-pressed="false">Προσθήκη με κλικ</button>
+            <button type="button" id="p-move" aria-pressed="false">Μετακίνηση</button>
+            <button type="button" id="p-delete">Διαγραφή</button>
+            <button type="button" id="p-undo">Αναίρεση</button>
+            <button type="button" id="p-unselect" hidden>Καθαρισμός επιλογής</button>
+          </div>
+          <div class="row">
+            <button type="button" id="p-line" aria-pressed="false">Γραμμή με κλικ</button>
+            <button type="button" id="p-line-selected">Γραμμή από επιλεγμένα</button>
+            <button type="button" id="p-line-code">Γραμμές ανά κωδικό</button>
+          </div>
+          <p class="hint">Επιλογή: πλησίασε ένα σημείο μέχρι να εμφανιστεί το γαλάζιο τετράγωνο και κάνε κλικ (δεύτερο κλικ αποεπιλέγει) ή Shift + σύρσιμο για πλαίσιο.</p>
+          <label class="inline"><input type="checkbox" id="p-snap"> Έλξη σε κορυφές και όρια γεωτεμαχίων</label>
+          <input id="p-search" type="search" placeholder="Αναζήτηση με όνομα ή κωδικό" aria-label="Αναζήτηση σημείου">
+          <div id="p-table" class="points-table"></div>
+          <div class="row" id="p-pager" hidden>
+            <button type="button" id="p-prev" aria-label="Προηγούμενη σελίδα">‹</button>
+            <span id="p-page" class="hint"></span>
+            <button type="button" id="p-next" aria-label="Επόμενη σελίδα">›</button>
+          </div>
+          <p class="hint">Τις γραμμές που φτιάχνεις τις διαχειρίζεσαι από το κουμπί «Σχήματα».</p>
+          <p class="hint">Διορθώνεις τις τιμές στον πίνακα. Για σύρσιμο στον χάρτη πάτησε πρώτα «Μετακίνηση». Το «Νέο σημείο» μπαίνει στο κέντρο του χάρτη.</p>
+          <h3>Εξαγωγή</h3>
+          <div class="two">
+            <label>Μορφή <select id="p-format"></select></label>
+            <label>Σύστημα εξόδου <select id="p-to"></select></label>
+            <label id="p-order-wrap">Σειρά στηλών <select id="p-order"><option value="xy">Χ, Υ</option><option value="yx">Υ, Χ</option></select></label>
+            <label>Δεκαδικά <input id="p-decimals" type="number" value="3" min="0" max="8"></label>
+            <label id="p-text-wrap">Ύψος κειμένου DXF (μ.) <input id="p-text" type="number" value="0.5" min="0.05" step="0.05"></label>
+          </div>
+          <label class="inline" id="p-header-wrap"><input type="checkbox" id="p-header" checked> Γραμμή κεφαλίδας</label>
+          <button type="button" id="p-download" class="primary">Λήψη αρχείου</button>
+                    <p class="hint">Η μετατροπή ΕΓΣΑ87 ↔ WGS84 γίνεται με 3 παραμέτρους (ακρίβεια της τάξης του μέτρου), όχι για τοπογραφική χρήση. Τα υψόμετρα μεταφέρονται όπως είναι.</p>
+        </div>
+      </div>
+
+      <div data-pane="draw">
+        <h3>Επίπεδα</h3>
+        <div id="d-layers"></div>
+        <button type="button" id="d-new-layer">Νέο επίπεδο</button>
+        <p class="hint">Ο κύκλος αριστερά ορίζει σε ποιο επίπεδο σχεδιάζεις.</p>
+        <h3>Εισαγωγή</h3>
+        <label>Γραμμές και πολύγωνα (dxf, shp/zip, kml, kmz, gpx, geojson)
+          <input type="file" id="d-file" accept=".dxf,.shp,.zip,.kml,.kmz,.gpx,.geojson,.json">
+        </label>
+        <h3>Εξαγωγή</h3>
+        <div class="two">
+          <label>Μορφή <select id="d-format"></select></label>
+          <label>Σύστημα <select id="d-crs"></select></label>
+        </div>
+        <button type="button" id="d-export" class="primary">Λήψη αρχείου</button>
+        <p class="hint">Βγαίνουν τα επιλεγμένα σχήματα, ή όλα αν δεν έχεις επιλέξει κάποιο.</p>
+      </div>
+
+      <div data-pane="measure">
+        <div class="row">
+          <button type="button" id="m-quick" aria-pressed="true">Γρήγορη (κλικ σε γραμμή)</button>
+          <button type="button" id="m-distance" aria-pressed="false">Απόσταση</button>
+          <button type="button" id="m-area" aria-pressed="false">Εμβαδόν</button>
+        </div>
+        <label class="inline"><input type="checkbox" id="m-snap" checked> Έλξη (snap) σε σημεία, όρια και γραμμές</label>
+        <p class="hint">Γρήγορη: ένα κλικ σε γραμμή, πολύγωνο ή γεωτεμάχιο. Απόσταση και Εμβαδόν: κλικ για κορυφές, διπλό κλικ για τέλος. Οι μετρήσεις μένουν στον χάρτη μέχρι να τις σβήσεις.</p>
+        <div id="m-list"></div>
+        <button type="button" id="m-clear" hidden>Καθαρισμός όλων</button>
+        <p class="hint">Οι τιμές είναι στο επίπεδο της προβολής ΕΓΣΑ87, όχι ανηγμένες στο έδαφος.</p>
+      </div>
+
       <div data-pane="export">
         <div class="row">
           <button type="button" id="x-pdf-all">PDF (όλες οι σελίδες)</button>
@@ -283,6 +403,10 @@
 <script src="js/route.js"></script>
 <script src="js/sheet.js"></script>
 <script src="js/export.js"></script>
+<script src="js/points.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/drawfiles.js"></script>
+<script src="js/measure.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

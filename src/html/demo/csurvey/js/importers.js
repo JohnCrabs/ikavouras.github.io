@@ -170,7 +170,7 @@
       if (kml) return I.fromKml(fflate.strFromU8(entries[kml]));
       throw new Error('Το συμπιεσμένο αρχείο δεν περιέχει .shp ή .kml.');
     }
-    const content = (await file.text()).replace(/^﻿/, '');
+    const content = CS.points.decode(new Uint8Array(await file.arrayBuffer()));
     if (ext === 'dxf') return I.fromDxf(content);
     if (ext === 'kml') return I.fromKml(content);
     if (ext === 'geojson' || ext === 'json') return I.fromGeoJson(content);

@@ -321,9 +321,10 @@
   const PAGE_NAMES = { plan: 'Πολεοδομικό απόσπασμα', ortho: 'Απόσπασμα ορθοφωτοχάρτη', history: 'Ιστορική αεροφωτογραφία', forest: 'Δασικός χάρτης', route: 'Οδοιπορική εξάρτηση', table: 'Σελίδα πίνακα' };
   const PANELS = {
     address: 'Αναζήτηση με διεύθυνση', kaek: 'Αναζήτηση με ΚΑΕΚ', coords: 'Αναζήτηση με συντεταγμένες', geometry: 'Αναζήτηση με γεωμετρία',
-    basemap: 'Υπόβαθρα', layers: 'Επίπεδα', custom: 'Δικά μου υπόβαθρα (XYZ, WMS, WMTS)', export: 'Περισσότερες εξαγωγές'
+    basemap: 'Υπόβαθρα', layers: 'Επίπεδα', custom: 'Δικά μου υπόβαθρα (XYZ, WMS, WMTS)', export: 'Περισσότερες εξαγωγές', measure: 'Μέτρηση', draw: 'Σχεδίαση: επίπεδα και αρχεία', points: 'Σημεία: επεξεργασία και μετατροπή'
   };
   let panel = null;
+  let ready = false;
 
   function markRibbon() {
     const onMap = !$('view-search').hidden;
@@ -338,8 +339,17 @@
   function openPanel(name) {
     panel = name;
     $('panel').hidden = !name;
+    $('panel').classList.toggle('wide', name === 'points');
+    $('panel').classList.toggle('over-table', name === 'draw');
     $$('#panel [data-pane]').forEach(p => { p.hidden = p.dataset.pane !== name; });
     $('panel-title').textContent = PANELS[name] || '';
+    CS.points.setActive?.(name === 'points');
+    if (ready) {
+      CS.draw.setActive(name === 'draw');
+      CS.measure.setActive(name === 'measure');
+      // Στα εργαλεία σχεδίασης το διπλό κλικ τελειώνει το σχήμα, δεν κάνει ζουμ.
+      M.doubleClickZoom(!['points', 'draw', 'measure'].includes(name));
+    }
     markRibbon();
   }
 
@@ -708,6 +718,14 @@
     $('cl-caps').addEventListener('click', guard(loadCapabilities));
     $('cl-add').addEventListener('click', guard(addCustom));
 
+    CS.draw.init({
+      points: () => CS.points.current2100?.() || [],
+      analyse: guard((rings, source) => { setSelecting(true); openPanel(null); return analyse(rings, { source }); })
+    });
+    CS.drawFiles.init();
+    CS.measure.init();
+    CS.points.init();
+    ready = true;
     openPanel('address');
 
     // Σύνδεσμοι της μορφής index.html#kaek=... ή #xy=481500,4208000

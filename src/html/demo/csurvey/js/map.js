@@ -50,7 +50,7 @@
     text: value, font: '12px sans-serif', fill: fill(color || '#222'), stroke: stroke('#fff', 3), overflow: false
   });
 
-  const sources = {};
+  const sources = M.sources = {};
   const vector = (key, style, zIndex) => {
     sources[key] = new ol.source.Vector();
     return new ol.layer.Vector({ source: sources[key], style, zIndex });
@@ -141,13 +141,27 @@
         ? new ol.style.Style({ image: new ol.style.Circle({ radius: 7, fill: fill('#157a4a'), stroke: stroke('#fff', 2) }), text: new ol.style.Text({ text: 'Αφετηρία', offsetY: -16, font: 'bold 12px sans-serif', fill: fill('#0c4a2c'), stroke: stroke('#fff', 3) }) })
         : new ol.style.Style({ stroke: stroke('rgba(20,100,220,0.85)', 5) }), 31),
       vector('marker', new ol.style.Style({ image: new ol.style.Circle({ radius: 8, fill: fill('#d40000'), stroke: stroke('#fff', 3) }) }), 33),
+      vector('points', f => new ol.style.Style({
+        zIndex: f.get('selected') ? 1 : 0,
+        image: f.get('selected')
+          ? new ol.style.Circle({ radius: 8, fill: fill('#ff8c00'), stroke: stroke('#000', 2) })
+          : new ol.style.Circle({ radius: 5, fill: fill('#7b1fa2'), stroke: stroke('#fff', 1.5) }),
+        text: new ol.style.Text({ text: f.get('label'), offsetY: -11, font: '11px sans-serif', fill: fill('#3d0a52'), stroke: stroke('#fff', 3) })
+      }), 34),
+      vector('current', new ol.style.Style({ image: new ol.style.Circle({ radius: 10, stroke: stroke('#ff8c00', 3) }) }), 35),
+      vector('lines', new ol.style.Style({ stroke: stroke('#7b1fa2', 2, [6, 5]) }), 33),
+      vector('snap', f => new ol.style.Style({
+        image: new ol.style.RegularShape({ points: 4, radius: 15, angle: Math.PI / 4, stroke: stroke('#00a3c4', 3) }),
+        text: new ol.style.Text({ text: f.get('label'), offsetY: -22, font: 'bold 13px sans-serif', fill: fill('#00586b'), stroke: stroke('#fff', 4) })
+      }), 36),
       vector('draw', new ol.style.Style({ stroke: stroke('#ff8c00', 2, [4, 4]), fill: fill('rgba(255,170,0,0.1)') }), 32)
     ];
 
     const map = M.map = new ol.Map({
       target,
+      moveTolerance: 6,
       layers: [base, overlay, ...Object.values(M.layers).map(l => l.layer), ...ctx],
-      view: new ol.View({ projection: 'EPSG:2100', center: [420000, 4300000], zoom: 3, constrainResolution: false, maxZoom: 16 }),
+      view: new ol.View({ projection: 'EPSG:2100', center: [420000, 4300000], zoom: 3, constrainResolution: false, minResolution: 0.002 }),
       controls: ol.control.defaults.defaults({ rotate: false }).extend([
         new ol.control.ScaleLine(),
         new ol.control.MousePosition({ projection: 'EPSG:2100', coordinateFormat: c => 'ΕΓΣΑ87  Χ ' + c[0].toFixed(2) + '  Υ ' + c[1].toFixed(2), className: 'ol-mouse', placeholder: ' ' })
@@ -172,7 +186,7 @@
       if (feature) hoverSource.addFeature(new ol.Feature({ geometry: feature.getGeometry(), KAEK: feature.get('KAEK') }));
       map.getTargetElement().classList.toggle('over-parcel', !!feature);
     };
-    const idle = () => M.selecting && !draw && !clickKey && Date.now() > quietUntil;
+    const idle = () => M.selecting && !blockers.size && !pointEdit && !draw && !clickKey && Date.now() > quietUntil;
     map.on('pointermove', e => {
       if (e.dragging) return;
       setHover(idle() ? map.forEachFeatureAtPixel(e.pixel, f => f, { layerFilter: l => l === cadastre }) || null : null);
@@ -243,6 +257,102 @@
     if (start) sources.route.addFeature(new ol.Feature(new ol.geom.Point(start)));
   };
 
+  // Σημεία από αρχείο (ΕΓΣΑ87). Πάνω από 300, χωρίς ετικέτες.
+  M.showPoints = function (points, fit) {
+    sources.points.clear();
+    sources.lines.clear();
+    sources.current.clear();
+    if (!points.length) return;
+    sources.points.addFeatures(points.map(p => {
+      const feature = new ol.Feature({ geometry: new ol.geom.Point([p.x, p.y]), label: points.length <= 300 ? p.name : '' });
+      feature.setId(p.id);
+      return feature;
+    }));
+    if (fit) M.map.getView().fit(sources.points.getExtent(), { padding: [60, 60, 60, 60 + M.leftInset()], minResolution: 0.1, maxZoom: 15 });
+  };
+
+  M.markPoints = function (ids) {
+    sources.points.forEachFeature(f => {
+      const on = ids.has(f.getId());
+      if (!!f.get('selected') !== on) f.set('selected', on);
+    });
+  };
+
+  // Η γραμμή που σχεδιάζεται από σημεία, πριν ολοκληρωθεί.
+  M.showDraft = function (coords) {
+    sources.lines.clear();
+    if (coords?.length > 1) sources.lines.addFeature(new ol.Feature(new ol.geom.LineString(coords)));
+  };
+
+  M.highlightPoint = function (point) {
+    sources.current.clear();
+    if (point) sources.current.addFeature(new ol.Feature(new ol.geom.Point([point.x, point.y])));
+  };
+
+  // Επεξεργασία σημείων: σύρσιμο, προσθήκη με κλικ, έλξη σε κορυφές. null = τέλος.
+  M.editPoints = function (options) {
+    pointInteractions.forEach(i => M.map.removeInteraction(i));
+    pointInteractions = [];
+    pointClick.forEach(key => ol.Observable.unByKey(key));
+    pointClick = [];
+    M.map.getTargetElement().classList.remove('over-point');
+    sources.snap.clear();
+    // Στην επεξεργασία σημείων το διπλό κλικ δεν κάνει ζουμ, ώστε να μη χάνονται γρήγορα κλικ.
+    M.map.getInteractions().forEach(i => { if (i instanceof ol.interaction.DoubleClickZoom) i.setActive(!options); });
+    pointEdit = options;
+    if (!options) return;
+    const use = interaction => { M.map.addInteraction(interaction); pointInteractions.push(interaction); return interaction; };
+
+    if (options.add) use(new ol.interaction.Draw({ type: 'Point' })).on('drawend', e => options.onAdd(e.feature.getGeometry().getCoordinates()));
+
+    // Σύρσιμο μόνο όταν έχει ενεργοποιηθεί το κουμπί «Μετακίνηση».
+    if (options.move) {
+      const modify = use(new ol.interaction.Modify({ source: sources.points, pixelTolerance: 20 }));
+      const before = new Map();
+      modify.on('modifystart', e => e.features.forEach(f => before.set(f.getId(), f.getGeometry().getCoordinates().join())));
+      modify.on('modifyend', e => {
+        const moved = e.features.getArray().filter(f => before.get(f.getId()) !== f.getGeometry().getCoordinates().join());
+        before.clear();
+        // Μετά το τέλος του συμβάντος, γιατί η ενημέρωση ξαναφτιάχνει τα σημεία.
+        if (moved.length) setTimeout(() => options.onMove(moved[0].getId(), moved[0].getGeometry().getCoordinates()), 0);
+      });
+    }
+
+    // Η έλξη προστίθεται τελευταία, για να διορθώνει τη θέση πριν τη δουν τα προηγούμενα.
+    if (options.snap) {
+      use(new ol.interaction.Snap({ source: M.layers.cadastre.layer.getSource() }));
+      use(new ol.interaction.Snap({ source: sources.parcel }));
+    }
+
+    // Shift + σύρσιμο: επιλογή όλων των σημείων μέσα στο πλαίσιο.
+    const box = use(new ol.interaction.DragBox({ condition: ol.events.condition.shiftKeyOnly }));
+    box.on('boxend', () => options.onBox(sources.points.getFeaturesInExtent(box.getGeometry().getExtent()).map(f => f.getId())));
+
+    // Snap: το πλησιέστερο σημείο σε ακτίνα 20 pixel σημειώνεται με τετράγωνο, και το κλικ επιλέγει αυτό.
+    const near = pixel => {
+      const feature = sources.points.getClosestFeatureToCoordinate(M.map.getCoordinateFromPixel(pixel));
+      if (!feature) return null;
+      const at = M.map.getPixelFromCoordinate(feature.getGeometry().getCoordinates());
+      return Math.hypot(at[0] - pixel[0], at[1] - pixel[1]) <= 20 ? feature : null;
+    };
+    const showSnap = feature => {
+      sources.snap.clear();
+      if (feature) sources.snap.addFeature(new ol.Feature({ geometry: feature.getGeometry().clone(), label: feature.get('label') }));
+      M.map.getTargetElement().classList.toggle('over-point', !!feature);
+    };
+    pointClick = [
+      // «click» και όχι «singleclick»: εκτελείται αμέσως, χωρίς αναμονή για πιθανό διπλό κλικ.
+      M.map.on('click', e => {
+        if (options.add || e.originalEvent.shiftKey) return;
+        const feature = near(e.pixel);
+        if (feature) options.onPick(feature.getId());
+      }),
+      M.map.on('pointermove', e => showSnap(e.dragging || options.add ? null : near(e.pixel)))
+    ];
+  };
+
+  M.doubleClickZoom = on => M.map.getInteractions().forEach(i => { if (i instanceof ol.interaction.DoubleClickZoom) i.setActive(on); });
+
   // Πλάτος που κρύβει το αναδυόμενο παράθυρο αριστερά.
   M.leftInset = () => 0;
 
@@ -262,6 +372,9 @@
   };
 
   let draw = null;
+  const blockers = new Set(); // εργαλεία που απενεργοποιούν προσωρινά την επιλογή οικοπέδου
+  M.blockSelect = (key, on) => on ? blockers.add(key) : blockers.delete(key);
+  let pointEdit = null, pointClick = [], pointInteractions = [];
   let quietUntil = 0; // το κλικ που κλείνει ένα πολύγωνο δεν πρέπει να επιλέξει οικόπεδο
   M.selecting = true;
   M.onSelect = null;
