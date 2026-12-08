@@ -20,13 +20,13 @@
 
   const LAYERS = [
     ['OIKOPEDO', 7, 'CONTINUOUS'], ['KORYFES', 7, 'CONTINUOUS'], ['DIASTASEIS', 3, 'CONTINUOUS'],
-    ['RYMOTOMIKI_GRAMMI', 1, 'CONTINUOUS'], ['OIKODOMIKI_GRAMMI', 5, 'DASHED'], ['LOIPES_GRAMMES', 6, 'DASHED'],
+    ['RYMOTOMIKI_GRAMMI', 3, 'CONTINUOUS'], ['OIKODOMIKI_GRAMMI', 1, 'CONTINUOUS'], ['RG_OG_TAYTOSIMES', 1, 'CONTINUOUS'], ['LOIPES_GRAMMES', 6, 'DASHED'],
     ['OIK_TETRAGONA', 8, 'CONTINUOUS'], ['GEOTEMAXIA', 9, 'CONTINUOUS'], ['KAEK', 9, 'CONTINUOUS'],
-    ['KOINOXRISTOI', 3, 'CONTINUOUS'], ['PEZODROMOI', 4, 'CONTINUOUS'], ['AIGIALOS_REMA', 4, 'CONTINUOUS'],
+    ['KOINOXRISTOI', 42, 'CONTINUOUS'], ['PEZODROMOI', 4, 'CONTINUOUS'], ['AIGIALOS_REMA', 4, 'CONTINUOUS'],
     ['PINAKAS', 7, 'CONTINUOUS'], ['DASIKOS_KYROMENOS', 3, 'CONTINUOUS'], ['DASIKOS_ANARTHMENOS', 94, 'CONTINUOUS'],
     ['DASIKOS_1945_60', 40, 'CONTINUOUS'],
     ['SIMEIA', 1, 'CONTINUOUS'], ['ARITHMOI', 7, 'CONTINUOUS'], ['YPSOMETRA', 3, 'CONTINUOUS'], ['KODIKOI', 4, 'CONTINUOUS'],
-    ['GRAMMES', 5, 'CONTINUOUS']
+    ['GRAMMES', 5, 'CONTINUOUS'], ['DILOSI', 7, 'CONTINUOUS']
   ];
 
   X.Dxf = Dxf;
@@ -106,7 +106,8 @@
     const paths = (layer, features) => features.forEach(f => (f.geometry?.paths || []).forEach(p => dxf.polyline(layer, p, false)));
     const rings = (layer, features) => features.forEach(f => (f.geometry?.rings || []).forEach(r => dxf.polyline(layer, r, true)));
 
-    paths('RYMOTOMIKI_GRAMMI', ctx.rg || []);
+    paths('RYMOTOMIKI_GRAMMI', (ctx.rg || []).filter(f => !geo.isCoincident(f)));
+    paths('RG_OG_TAYTOSIMES', (ctx.rg || []).filter(geo.isCoincident));
     paths('OIKODOMIKI_GRAMMI', ctx.og || []);
     paths('LOIPES_GRAMMES', ctx.otherLines || []);
     paths('AIGIALOS_REMA', [...(ctx.coast || []), ...(ctx.stream || [])]);
@@ -202,6 +203,28 @@
     return dxf.toBytes();
   };
 
+  // Η δήλωση ως γραμμές κειμένου, δίπλα στο οικόπεδο, σε μέγεθος για την κλίμακα.
+  X.declarationDxf = function (data, content, title, scale) {
+    const dxf = Dxf();
+    const k = scale / 1000;
+    const b = geo.bbox(data.rings);
+    const x = b[2] + 20 * k;
+    let y = b[3];
+    const line = (value, height = 2.5) => { if (value) dxf.text('DILOSI', [x, y], height * k, value); y -= height * 1.8 * k; };
+    line(title, 3.5);
+    for (const paragraph of content.text.split('\n')) {
+      let current = '';
+      for (const word of paragraph.split(' ')) {
+        if (current && (current + ' ' + word).length > 90) { line(current); current = word; }
+        else current += (current ? ' ' : '') + word;
+      }
+      line(current);
+    }
+    line('');
+    content.footer.forEach(value => line(value));
+    return dxf.toBytes();
+  };
+
   // ---------- Σελίδες ----------
   async function rasterize(sheet, dpi) {
     const fonts = await CS.sheet.fonts();
@@ -255,6 +278,7 @@
       doc.addFileToVFS(`DejaVu-${weight}.ttf`, b64);
       doc.addFont(`DejaVu-${weight}.ttf`, 'DejaVu', weight);
     }
+    sheets = sheets.flatMap(s => [s, ...(s.extra || [])]);
     const host = document.getElementById('render-host');
     for (let i = 0; i < sheets.length; i++) {
       if (i) doc.addPage('a4', orientation(sheets[i]));

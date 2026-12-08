@@ -151,7 +151,7 @@
       const name = target === wanted[0] ? feature.get('shape').name || 'Σχήμα'
         : target === wanted[1] ? 'Ακίνητο'
         : feature.get('KAEK') ? 'ΚΑΕΚ ' + feature.get('KAEK')
-        : target === wanted[3] ? 'Ρυμοτομική γραμμή' : target === wanted[4] ? 'Οικοδομική γραμμή' : target === wanted[6] ? 'Οικοδομικό τετράγωνο' : 'Γραμμή';
+        : target === wanted[3] ? (feature.get('same') ? 'Ρυμοτομική και οικοδομική γραμμή' : 'Ρυμοτομική γραμμή') : target === wanted[4] ? 'Οικοδομική γραμμή' : target === wanted[6] ? 'Οικοδομικό τετράγωνο' : 'Γραμμή';
       return { geometry: feature.getGeometry(), name, key: ol.util.getUid(feature) };
     }
     return null;

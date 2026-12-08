@@ -44,11 +44,22 @@
   S.styles = {
     parcels: { color: '#9a9a9a', width: 0.13 },
     blocks: { color: '#555', width: 0.18 },
-    rg: { color: '#d40000', width: 0.55 },
-    og: { color: '#005bbb', width: 0.45, dash: '2.4 1.2' },
+    rg: { color: geo.LINE_COLORS.rg, width: 0.55 },
+    og: { color: geo.LINE_COLORS.og, width: 0.55 },
     otherLines: { color: '#7b2d8e', width: 0.3, dash: '0.6 0.8' },
     parcel: { color: '#000', width: 0.7 }
   };
+
+  // Πολεοδομικές γραμμές κατά είδος, με τη σειρά που σχεδιάζονται.
+  function buildingLines(ctx) {
+    const paths = list => list.flatMap(f => f.geometry?.paths || []);
+    const rg = ctx.rg || [];
+    return [
+      { style: S.styles.og, paths: paths(ctx.og || []) },
+      { style: S.styles.og, paths: paths(rg.filter(geo.isCoincident)), same: true },
+      { style: S.styles.rg, paths: paths(rg.filter(f => !geo.isCoincident(f))) }
+    ];
+  }
 
   const niceStep = value => {
     const p = Math.pow(10, Math.floor(Math.log10(value)));
@@ -216,8 +227,10 @@
       for (const p of clipPaths(rings(ctx.parcels || []), ext)) body += strokePath(pathData(p, pr), S.styles.parcels);
     }
     for (const p of clipPaths(rings(ctx.blocks || []), ext)) body += strokePath(pathData(p, pr), S.styles.blocks);
-    for (const key of ['otherLines', 'og', 'rg']) {
-      for (const p of clipPaths(paths(ctx[key] || []), ext)) body += strokePath(pathData(p, pr), S.styles[key]);
+    for (const p of clipPaths(paths(ctx.otherLines || []), ext)) body += strokePath(pathData(p, pr), S.styles.otherLines);
+    let coincident = false;
+    for (const group of buildingLines(ctx)) {
+      for (const p of clipPaths(group.paths, ext)) { body += strokePath(pathData(p, pr), group.style); coincident = coincident || !!group.same; }
     }
 
     // Αριθμοί οικοδομικών τετραγώνων, στο ορατό τμήμα τους.
@@ -302,6 +315,7 @@
     body += Rect(frame.x, frame.y, frame.w, frame.h, { width: 0.4 });
 
     const items = [['Όριο οικοπέδου', S.styles.parcel], ['Ρυμοτομική γραμμή', S.styles.rg], ['Οικοδομική γραμμή', S.styles.og], ['Λοιπές πολεοδ. γραμμές', S.styles.otherLines], ['Οικοδομικό τετράγωνο', S.styles.blocks]];
+    if (coincident) items.splice(3, 0, ['Ρ.Γ. και Ο.Γ. ταυτόσημες', S.styles.og]);
     if (o.parcels) items.push(['Γεωτεμάχια', S.styles.parcels]);
     const extra = [['Κλίμακα', '1:' + o.scale]];
     const credit = o.background && o.basemap.attr ? 'Υπόβαθρο: ' + o.basemap.attr + '. ' : '';
@@ -315,7 +329,7 @@
       body += titleBlock(s.x, s.y + s.h - 42, s.w, 42, o, extra);
     } else {
       const b = lay.bottom;
-      body += legend(b.x, b.y, items) + scaleBar(b.x, b.y + 36, o.scale, 40);
+      body += legend(b.x, b.y, items) + scaleBar(b.x, b.y + 40, o.scale, 40);
       if (o.coords) body += coordsTable(b.x + 52, b.y, 52, 56, data.rings[0]);
       body += titleBlock(b.x + 109, b.y, 81, 56, o, extra);
       wrap(note, b.w, 2.1).slice(0, 5).forEach((line, i) => { body += T(b.x, b.y + 62 + i * 2.9, line, 2.1, { fill: '#333' }); });
@@ -481,12 +495,14 @@
 
     const halo = (pts, st) => strokePath(pathData(pts, pr), { color: '#fff', width: st.width + 0.35, dash: st.dash }) + strokePath(pathData(pts, pr), st);
     if (o.parcels) for (const p of clipPaths((data.context.parcels || []).flatMap(f => f.geometry?.rings || []), ext)) body += strokePath(pathData(p, pr), { color: '#ffe600', width: 0.18 });
+    let coincident = false;
     if (o.lines) {
-      for (const key of ['og', 'rg']) {
-        for (const p of clipPaths((data.context[key] || []).flatMap(f => f.geometry?.paths || []), ext)) body += halo(p, S.styles[key]);
+      for (const group of buildingLines(data.context)) {
+        for (const p of clipPaths(group.paths, ext)) { body += halo(p, group.style); coincident = coincident || !!group.same; }
       }
     }
-    const outline = { color: '#e0004d', width: 0.7 };
+    // Γαλάζιο περίγραμμα, για να μη συγχέεται με την κόκκινη οικοδομική.
+    const outline = { color: '#00c8ff', width: 0.7 };
     for (const r of data.rings) for (const p of clipPaths([r], ext)) body += halo(p, outline);
 
     if (o.lengths) {
@@ -531,6 +547,7 @@
     const lines = [['Όριο οικοπέδου', { color: outline.color, width: 0.7 }]];
     if (o.parcels) lines.push(['Γεωτεμάχια', { color: '#c9b600', width: 0.3 }]);
     if (o.lines) lines.push(['Ρυμοτομική γραμμή', S.styles.rg], ['Οικοδομική γραμμή', S.styles.og]);
+    if (coincident) lines.push(['Ρ.Γ. και Ο.Γ. ταυτόσημες', S.styles.og]);
 
     const side = lay.side, bottom = lay.bottom;
     const col = side ? { x: side.x, y: side.y, w: side.w } : { x: bottom.x, y: bottom.y, w: 50 };
@@ -598,6 +615,51 @@
       }
     }
     return { svg: page(o.orientation, body), mm: [w, h] };
+  };
+
+  // --- Δήλωση: μία ή περισσότερες σελίδες ---
+  S.declaration = async function (content, o) {
+    const [w, h] = o.orientation === 'landscape' ? [297, 210] : [210, 297];
+    const left = 20, width = w - 40, size = 3.5, lh = 5, indent = 12;
+
+    // Πλήρης στοίχιση: οι λέξεις μοιράζονται σε όλο το πλάτος (εκτός από την τελευταία γραμμή της παραγράφου).
+    const justified = (x, y, line, available) => {
+      const words = line.split(' ');
+      if (words.length < 2) return T(x, y, line, size);
+      const used = words.reduce((s, word) => s + textWidth(word, size), 0);
+      const gap = (available - used) / (words.length - 1);
+      let cx = x;
+      return words.map(word => { const out = T(cx, y, word, size); cx += textWidth(word, size) + gap; return out; }).join('');
+    };
+
+    const rows = [];
+    content.text.split('\n').forEach((paragraph, i) => {
+      if (!paragraph) return rows.push({ gap: true });
+      const item = /^(\d+[).])\s+(.*)$/.exec(paragraph);
+      const offset = item ? indent : 0;
+      const lines = wrap(item ? item[2] : paragraph, width - offset, size);
+      lines.forEach((line, k) => rows.push({ line, offset, marker: item && k === 0 ? item[1] : null, last: k === lines.length - 1, bold: paragraph === 'ΠΑΡΑΤΗΡΗΣΕΙΣ' }));
+      if (i === 0) rows.push({ gap: true });
+    });
+
+    const header = () => T(left, 22, o.title, 4.4, { bold: true }) + L(left, 23.4, left + textWidth(o.title, 4.4, true), 23.4, 0.45);
+    const sheets = [];
+    let body = header(), y = 34;
+    const flush = () => sheets.push({ svg: page(o.orientation, body), mm: [w, h] });
+    const room = needed => { if (y + needed > h - 15) { flush(); body = header(); y = 34; } };
+    for (const row of rows) {
+      if (row.gap) { y += lh * 0.8; continue; }
+      room(0);
+      if (row.marker) body += T(left, y, row.marker, size);
+      const x = left + row.offset;
+      body += row.last || row.bold ? T(x, y, row.line, size, { bold: row.bold }) : justified(x, y, row.line, width - row.offset);
+      y += lh;
+    }
+    room(28);
+    y += 6;
+    content.footer.forEach((line, i) => { body += T(left, y + i * lh, line, size); });
+    flush();
+    return { ...sheets[0], extra: sheets.slice(1) };
   };
 
   S.termsTable = termsTable;

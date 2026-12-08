@@ -131,9 +131,9 @@
     // Διανυσματικά της επιλεγμένης περιοχής.
     const ctx = [
       vector('blocks', f => new ol.style.Style({ stroke: stroke('#7d7d7d', 1), text: f.get('label') ? text('ΟΤ ' + f.get('label')) : undefined }), 20),
-      vector('og', new ol.style.Style({ stroke: stroke('#1f6fd1', 2, [7, 5]) }), 22),
+      vector('og', new ol.style.Style({ stroke: stroke(CS.geo.LINE_COLORS.og, 2.5) }), 22),
       vector('otherLines', new ol.style.Style({ stroke: stroke('#8e44ad', 1.5, [2, 4]) }), 21),
-      vector('rg', new ol.style.Style({ stroke: stroke('#e0262b', 2.5) }), 23),
+      vector('rg', feature => new ol.style.Style({ stroke: stroke(feature.get('same') ? CS.geo.LINE_COLORS.og : CS.geo.LINE_COLORS.rg, 2.5) }), 23),
       vector('parcel', f => f.getGeometry().getType() === 'Point'
         ? new ol.style.Style({ text: text(f.get('label'), '#000') })
         : new ol.style.Style({ stroke: stroke('#ff8c00', 3), fill: fill('rgba(255,170,0,0.18)') }), 30),
@@ -227,7 +227,7 @@
     M.overlayGroup.setLayers(new ol.Collection(list.map(M.makeTileLayer)));
   };
 
-  const lineFeatures = list => list.filter(f => f.geometry?.paths).map(f => new ol.Feature(new ol.geom.MultiLineString(f.geometry.paths)));
+  const lineFeatures = list => list.filter(f => f.geometry?.paths).map(f => new ol.Feature({ geometry: new ol.geom.MultiLineString(f.geometry.paths), same: CS.geo.isCoincident(f) }));
 
   M.showContext = function (ctx) {
     for (const key of ['rg', 'og', 'otherLines']) { sources[key].clear(); sources[key].addFeatures(lineFeatures(ctx[key] || [])); }

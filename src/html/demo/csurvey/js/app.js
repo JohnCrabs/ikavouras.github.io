@@ -233,12 +233,13 @@
   }
 
   // ---------- Σελίδες Α4 ----------
-  const TITLES = { plan: 'ΑΠΟΣΠΑΣΜΑ ΡΥΜΟΤΟΜΙΚΟΥ ΣΧΕΔΙΟΥ', ortho: 'ΑΠΟΣΠΑΣΜΑ ΟΡΘΟΦΩΤΟΧΑΡΤΗ', history: 'ΑΠΟΣΠΑΣΜΑ ΑΕΡΟΦΩΤΟΓΡΑΦΙΑΣ 1945-1960', forest: 'ΑΠΟΣΠΑΣΜΑ ΔΑΣΙΚΟΥ ΧΑΡΤΗ', route: 'ΟΔΟΙΠΟΡΙΚΗ ΕΞΑΡΤΗΣΗ', table: 'ΟΡΟΙ ΔΟΜΗΣΗΣ' };
+  const TITLES = { plan: 'ΑΠΟΣΠΑΣΜΑ ΡΥΜΟΤΟΜΙΚΟΥ ΣΧΕΔΙΟΥ', ortho: 'ΑΠΟΣΠΑΣΜΑ ΟΡΘΟΦΩΤΟΧΑΡΤΗ', history: 'ΑΠΟΣΠΑΣΜΑ ΑΕΡΟΦΩΤΟΓΡΑΦΙΑΣ 1945-1960', forest: 'ΑΠΟΣΠΑΣΜΑ ΔΑΣΙΚΟΥ ΧΑΡΤΗ', route: 'ΟΔΟΙΠΟΡΙΚΗ ΕΞΑΡΤΗΣΗ', table: 'ΟΡΟΙ ΔΟΜΗΣΗΣ', declaration: '' };
   const titles = store.get('titles', {});
   const pageSettings = {
     plan: { scale: 500, orientation: 'portrait', basemap: null },
     route: { scale: 5000, orientation: 'portrait' },
     table: { orientation: 'portrait' },
+    declaration: { orientation: 'portrait' },
     ortho: { scale: 1000, orientation: 'portrait', source: 'kt-1516', forest: 'none' },
     history: { scale: 2000, orientation: 'portrait', source: 'kt-1945', forest: 'none' },
     forest: { scale: 2000, orientation: 'portrait', source: 'kt-1516', forest: 'auto' }
@@ -250,7 +251,7 @@
     const checked = id => $(id).checked;
     const date = $('s-date').value.split('-').reverse().join('-');
     return {
-      title: titles[kind] || TITLES[kind], scale: Math.min(10000000, Math.max(10, Math.round(s.scale || 500))), orientation: s.orientation,
+      title: titles[kind] || TITLES[kind] || '', scale: Math.min(10000000, Math.max(10, Math.round(s.scale || 500))), orientation: s.orientation,
       background: checked('s-bg'), parcels: checked('s-parcels'), lengths: checked('s-lengths'), grid: checked('s-grid'),
       coords: checked('s-coords'), inset: checked('s-inset'), fit: checked('r-fit'), steps: checked('r-steps'),
       engineer: $('s-engineer').value, client: $('s-client').value, place: $('s-place').value, date, note: (CS.config.credit + '. ' + $('s-note').value).trim(),
@@ -262,6 +263,12 @@
   const PHOTO_PAGES = ['ortho', 'history', 'forest'];
 
   async function build(kind) {
+    if (kind === 'declaration') {
+      await CS.sheet.fonts();
+      const content = CS.declaration.content();
+      const o = options(kind);
+      return CS.sheet.declaration(content, { ...o, title: o.title || content.title });
+    }
     const d = data();
     await CS.sheet.fonts();
     return CS.sheet[PHOTO_PAGES.includes(kind) ? 'photo' : kind](d, options(kind));
@@ -274,17 +281,19 @@
       if ($('view-sheet').hidden) return;
       const token = ++renderToken;
       sheet = null;
-      if (!state) { $('preview').replaceChildren(h('p', { class: 'hint' }, 'Πρώτα κάνε αναζήτηση ακινήτου.')); return; }
+      if (!state && page !== 'declaration') { $('preview').replaceChildren(h('p', { class: 'hint' }, 'Πρώτα κάνε αναζήτηση ακινήτου.')); return; }
       CS.status('Σύνθεση σελίδας…');
       try {
         const result = await build(page);
         if (token !== renderToken) return;
         sheet = result;
-        const node = new DOMParser().parseFromString(result.svg, 'image/svg+xml').documentElement;
-        const el = document.importNode(node, true);
-        el.setAttribute('width', result.mm[0] * 3.4);
-        el.setAttribute('height', result.mm[1] * 3.4);
-        $('preview').replaceChildren(el);
+        $('preview').replaceChildren(...[result, ...(result.extra || [])].map(sheet => {
+          const node = new DOMParser().parseFromString(sheet.svg, 'image/svg+xml').documentElement;
+          const el = document.importNode(node, true);
+          el.setAttribute('width', sheet.mm[0] * 3.4);
+          el.setAttribute('height', sheet.mm[1] * 3.4);
+          return el;
+        }));
         if (page === 'route' && $('r-fit').checked) $('s-scale').value = result.scale;
         CS.status(result.missingTiles ? 'Προσοχή: λείπουν ' + result.missingTiles + ' πλακίδια υποβάθρου.' : 'Έτοιμο.', !!result.missingTiles);
       } catch (e) {
@@ -298,7 +307,8 @@
     page = kind;
     $$('#view-sheet [data-for]').forEach(el => { el.hidden = !el.dataset.for.split(' ').includes(kind); });
     $('page-name').textContent = PAGE_NAMES[kind];
-    $('s-title').value = titles[kind] || TITLES[kind];
+    if (kind === 'declaration') CS.declaration.refresh();
+    $('s-title').value = titles[kind] || (kind === 'declaration' ? CS.declaration.content().title : TITLES[kind]);
     $('s-scale').value = pageSettings[kind].scale || 500;
     $('s-orient').value = pageSettings[kind].orientation;
     if (PHOTO_PAGES.includes(kind)) {
@@ -318,7 +328,7 @@
   }
 
   // ---------- Ribbon, αναδυόμενο παράθυρο, στήλη αποτελεσμάτων ----------
-  const PAGE_NAMES = { plan: 'Πολεοδομικό απόσπασμα', ortho: 'Απόσπασμα ορθοφωτοχάρτη', history: 'Ιστορική αεροφωτογραφία', forest: 'Δασικός χάρτης', route: 'Οδοιπορική εξάρτηση', table: 'Σελίδα πίνακα' };
+  const PAGE_NAMES = { declaration: 'Δήλωση', plan: 'Πολεοδομικό απόσπασμα', ortho: 'Απόσπασμα ορθοφωτοχάρτη', history: 'Ιστορική αεροφωτογραφία', forest: 'Δασικός χάρτης', route: 'Οδοιπορική εξάρτηση', table: 'Σελίδα πίνακα' };
   const PANELS = {
     address: 'Αναζήτηση με διεύθυνση', kaek: 'Αναζήτηση με ΚΑΕΚ', coords: 'Αναζήτηση με συντεταγμένες', geometry: 'Αναζήτηση με γεωμετρία',
     basemap: 'Υπόβαθρα', layers: 'Επίπεδα', custom: 'Δικά μου υπόβαθρα (XYZ, WMS, WMTS)', export: 'Περισσότερες εξαγωγές', measure: 'Μέτρηση', draw: 'Σχεδίαση: επίπεδα και αρχεία', points: 'Σημεία: επεξεργασία και μετατροπή'
@@ -636,7 +646,7 @@
     $$('[data-keep]').forEach(el => {
       if (el.id === 's-title') return;
       el.value = store.get('field.' + el.id, el.value);
-      el.addEventListener('input', () => { store.set('field.' + el.id, el.value); refresh(500); });
+      el.addEventListener('input', () => { store.set('field.' + el.id, el.value); if (page === 'declaration') CS.declaration.refresh(); refresh(500); });
     });
     $('s-title').addEventListener('input', e => { titles[page] = e.target.value; store.set('titles', titles); refresh(500); });
     $('s-scale').addEventListener('change', e => {
@@ -661,7 +671,7 @@
     $('x-pdf-all').addEventListener('click', guard(async () => {
       CS.status('Δημιουργία PDF…');
       const sheets = [];
-      for (const kind of ['plan', ...PHOTO_PAGES, 'route', 'table']) sheets.push(await build(kind));
+      for (const kind of ['plan', ...PHOTO_PAGES, 'route', 'table', ...(CS.declaration.hasContent() ? ['declaration'] : [])]) sheets.push(await build(kind));
       await exporter.pdf(sheets, fileName('fakelos'));
       CS.status('Το PDF αποθηκεύτηκε. Εκτύπωσε σε 100% για να κρατηθεί η κλίμακα.');
     }));
@@ -725,6 +735,22 @@
     CS.drawFiles.init();
     CS.measure.init();
     CS.points.init();
+    CS.declaration.init({
+      context: () => state && { state, rows: data().rows },
+      options: () => options('declaration'),
+      changed: delay => refresh(delay),
+      templateChanged: () => { delete titles.declaration; store.set('titles', titles); showPage('declaration'); }
+    });
+    $('dl-word').addEventListener('click', guard(() => {
+      const content = CS.declaration.content();
+      const o = options('declaration');
+      exporter.download(fileName('dilosi.doc'), CS.declaration.word(o.title || content.title, content), 'application/msword');
+    }));
+    $('dl-dxf').addEventListener('click', guard(() => {
+      const content = CS.declaration.content();
+      const o = options('declaration');
+      exporter.download(fileName('dilosi.dxf'), exporter.declarationDxf(data(), content, o.title || content.title, pageSettings.plan.scale || 500), 'application/dxf');
+    }));
     ready = true;
     openPanel('address');
 
