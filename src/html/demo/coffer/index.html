@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>COffer – Τεχνικές & Οικονομικές Προσφορές Μηχανικών</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="appbar no-print">
+    <div class="brand"><span class="logo-mark">C</span>Offer <small>Προσφορές Μηχανικών</small></div>
+    <div class="actions">
+      <button type="button" id="btn-new">Νέα προσφορά</button>
+      <button type="button" id="btn-export">Αποθήκευση αρχείου</button>
+      <label class="btn">Άνοιγμα αρχείου<input type="file" id="file-import" accept=".json,application/json" hidden></label>
+      <button type="button" id="btn-print" class="primary">Εκτύπωση / PDF</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ===================== ΕΠΕΞΕΡΓΑΣΙΑ ===================== -->
+    <aside class="editor no-print">
+
+      <details class="card" id="card-profile">
+        <summary>Στοιχεία Μηχανικού <span class="muted">(αποθηκεύονται στον browser)</span></summary>
+        <div class="grid">
+          <label class="full">Ονοματεπώνυμο / Επωνυμία<input data-bind="profile.name" placeholder="π.χ. Ονοματεπώνυμο μηχανικού"></label>
+          <label class="full">Ειδικότητα / Τίτλος<textarea data-bind="profile.title" rows="2" placeholder="π.χ. Αγρονόμος και Τοπογράφος Μηχανικός"></textarea></label>
+          <label class="full">Διεύθυνση<input data-bind="profile.address" placeholder="Οδός, αριθμός, πόλη"></label>
+          <label>Τηλέφωνο<input data-bind="profile.phone" inputmode="tel"></label>
+          <label>Email<input data-bind="profile.email" type="email"></label>
+          <label>Ιστοσελίδα<input data-bind="profile.website"></label>
+          <label>Α.Φ.Μ. / Αρ. Μητρώου ΤΕΕ<input data-bind="profile.ids" placeholder="προαιρετικό"></label>
+          <div class="full logo-row">
+            <span>Λογότυπο</span>
+            <img id="logo-thumb" alt="" hidden>
+            <label class="btn small">Επιλογή εικόνας<input type="file" id="logo-input" accept="image/*" hidden></label>
+            <button type="button" class="small" id="logo-clear">Αφαίρεση</button>
+          </div>
+        </div>
+      </details>
+
+      <section class="card">
+        <h2>Στοιχεία Προσφοράς</h2>
+        <div class="grid">
+          <label>Αρ. Προσφοράς<input data-bind="offer.number" placeholder="προαιρετικό"></label>
+          <label>Ημερομηνία<input data-bind="offer.date" type="date"></label>
+          <label>Ισχύς (ημέρες)<input data-bind="offer.validity" inputmode="numeric" placeholder="π.χ. 60"></label>
+          <label>Χρόνος ολοκλήρωσης<input data-bind="offer.completion" placeholder="ημερομηνία ή π.χ. 30 εργάσιμες"></label>
+          <label>Συντελεστής ΦΠΑ (%)<input data-bind="offer.vatRate" inputmode="decimal"></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Πελάτης / Έργο</h2>
+        <div class="grid">
+          <label class="full">Προς<input data-bind="offer.client.name" placeholder="Ονοματεπώνυμο / Επωνυμία πελάτη"></label>
+          <label class="full">Διεύθυνση<input data-bind="offer.client.address"></label>
+          <label>Τηλέφωνο<input data-bind="offer.client.phone" inputmode="tel"></label>
+          <label>Email<input data-bind="offer.client.email" type="email"></label>
+          <label class="full">Έργο<input data-bind="offer.client.project" placeholder="Αν μείνει κενό, χρησιμοποιούνται οι τίτλοι των υπηρεσιών"></label>
+          <label class="full">Θέση ακινήτου / ΚΑΕΚ<input data-bind="offer.client.location" placeholder="προαιρετικό"></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Υπηρεσίες</h2>
+        <p class="muted small-text">Επιλέξτε υπηρεσία για να προστεθεί στην προσφορά. Οι ενδεικτικές τιμές είναι μόνο προτάσεις· η τιμή συμπληρώνεται από εσάς.</p>
+        <div id="catalog"></div>
+        <div id="items"></div>
+      </section>
+
+      <section class="card">
+        <h2>Όροι & Παρατηρήσεις</h2>
+        <label class="full">Πρόσθετοι όροι <span class="muted">(ένας ανά γραμμή)</span>
+          <textarea data-bind="offer.terms" rows="3" placeholder="π.χ. Τρόπος πληρωμής: 50% με την ανάθεση, 50% με την παράδοση."></textarea></label>
+        <label class="full">Παρατηρήσεις <span class="muted">(μία ανά γραμμή)</span>
+          <textarea data-bind="offer.remarks" rows="3"></textarea></label>
+        <label class="inline">Γραμμές για χειρόγραφες σημειώσεις
+          <input data-bind="offer.blankRemarks" type="number" min="0" max="10" step="1" placeholder="0"></label>
+        <p class="muted small-text">Αν δεν υπάρχουν παρατηρήσεις ούτε κενές γραμμές, η ενότητα 4 δεν εμφανίζεται.</p>
+      </section>
+
+      <p class="muted small-text center">Τα δεδομένα αποθηκεύονται μόνο τοπικά στον browser σας.</p>
+    </aside>
+
+    <!-- ===================== ΠΡΟΕΠΙΣΚΟΠΗΣΗ ===================== -->
+    <section class="preview">
+      <div class="fit-note no-print" id="fit-note"></div>
+      <article class="page" id="doc"></article>
+    </section>
+  </main>
+
+  <script src="js/catalog.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
