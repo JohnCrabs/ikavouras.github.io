@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>CGantt – Gantt charts for EU proposals</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23003399'/%3E%3Cpath d='M3 4h7M5 8h8M4 12h5' stroke='%23ffcc00' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <style id="page-style"></style>
+</head>
+<body>
+  <header>
+    <h1>CGantt <small>Gantt charts for EU proposals</small></h1>
+    <div class="bar" role="toolbar" aria-label="Project">
+      <button type="button" id="new">New</button>
+      <button type="button" id="example">Load example</button>
+      <button type="button" id="open">Open…</button>
+      <button type="button" id="save">Save</button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <button type="button" id="undo" title="Undo (Ctrl+Z)">Undo</button>
+      <button type="button" id="redo" title="Redo (Ctrl+Y)">Redo</button>
+    </div>
+    <div class="bar" role="toolbar" aria-label="Export chart">
+      <span>Export:</span>
+      <button type="button" id="copy" class="primary">Copy image</button>
+      <button type="button" id="png">PNG 300 dpi</button>
+      <button type="button" id="svg">SVG</button>
+      <button type="button" id="print">Print / PDF</button>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <nav id="form-tabs" class="tabs" aria-label="Editor sections">
+        <button type="button" data-tab="project">Project</button>
+        <button type="button" data-tab="partners">Partners</button>
+        <button type="button" data-tab="wps">Work packages</button>
+        <button type="button" data-tab="milestones">Milestones</button>
+        <button type="button" data-tab="theme">Theme</button>
+        <button type="button" data-tab="display">Display</button>
+      </nav>
+      <div id="form"></div>
+    </aside>
+
+    <section class="preview">
+      <nav id="view-tabs" class="tabs" aria-label="Preview">
+        <button type="button" data-tab="chart">Chart</button>
+        <button type="button" data-tab="tables">Tables</button>
+        <button type="button" data-tab="checks">Checks <span id="issue-count" class="badge"></span></button>
+        <span id="size-info"></span>
+      </nav>
+      <div id="view-chart" class="view"></div>
+      <div id="view-tables" class="view" hidden></div>
+      <div id="view-checks" class="view" hidden></div>
+    </section>
+  </main>
+
+  <footer>Your data stays in this browser (autosaved locally, nothing is uploaded). Use <b>Save</b> to keep a file copy or share it with partners.</footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="print-area"></div>
+  <noscript>This tool needs JavaScript.</noscript>
+
+  <script src="js/model.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/tables.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/example.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

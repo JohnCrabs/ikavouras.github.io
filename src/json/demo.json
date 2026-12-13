@@ -29,11 +29,12 @@
           "gr": "Ελεύθερα χρήσιμα εργαλεία για την επίλυση εφαρμογών."
         },
         "links": [
-            { "label": "COffer", "url": "src/html/demo/coffer/index.html" },
-            { "label": "CTimeSheets", "url": "src/html/demo/ctimesheets/index.html" },
-            { "label": "CSurvey", "url": "src/html/demo/csurvey/index.html" },
-            { "label": "CTopoSimulator", "url": "src/html/demo/ctoposim/index.html" },
-            { "label": "CGeoRef", "url": "src/html/demo/cgeoref/index.html" }
+          { "label": "COffer", "url": "src/html/demo/coffer/index.html" },
+          { "label": "CGantt", "url": "src/html/demo/cgantt/index.html" },
+          { "label": "CTimeSheets", "url": "src/html/demo/ctimesheets/index.html" },
+          { "label": "CSurvey", "url": "src/html/demo/csurvey/index.html" },
+          { "label": "CTopoSimulator", "url": "src/html/demo/ctoposim/index.html" },
+          { "label": "CGeoRef", "url": "src/html/demo/cgeoref/index.html" }
         ]
   },
   "eupolisGame": {
