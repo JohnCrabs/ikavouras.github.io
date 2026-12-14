@@ -6,7 +6,7 @@
           "gr": "Εκπαιδευτικό υλικό και μαθήματα σχετικά με την Τοπογραφία."
         },
         "links": [
-            { "label": "TopoLearning", "url": "src/html/demo/topoLearning/topoLearning.html" }
+            { "label": "TopoLearning", "url": "src/html/demo/topoLearning/topoLearning.html"}
         ]
   },
   "ctools_files": {
