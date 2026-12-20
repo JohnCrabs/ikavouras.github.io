@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CTemplates</title>
+<script>try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="detail">
+<header class="topbar">
+  <a class="brand" href="./"><span class="logo" aria-hidden="true">C</span>CTemplates</a>
+  <nav class="tools">
+    <button id="langBtn" class="btn ghost" type="button" aria-label="Language">EN</button>
+    <button id="themeBtn" class="btn ghost" type="button" aria-label="Theme"></button>
+  </nav>
+</header>
+<main class="detail">
+  <aside class="side">
+    <a class="back" href="./" data-i18n="back"></a>
+    <span id="cat" class="badge"></span>
+    <h1 id="title"></h1>
+    <p id="desc"></p>
+    <a id="dl" class="btn primary" download data-i18n="download"></a>
+    <dl id="meta" class="meta"></dl>
+    <h2 data-i18n="sections"></h2>
+    <ol id="sections" class="sections"></ol>
+    <div id="tags" class="chips"></div>
+  </aside>
+  <section class="preview" aria-label="Preview">
+    <div id="stage" class="stage"><p class="muted" data-i18n="loading"></p></div>
+  </section>
+</main>
+<script src="assets/vendor/jszip.min.js"></script>
+<script src="assets/vendor/docx-preview.min.js"></script>
+<script src="data/templates.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

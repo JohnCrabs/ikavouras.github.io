@@ -1,0 +1,69 @@
+{
+  "id": "bachelor-thesis",
+  "file": "Bachelor_Thesis_Template.docx",
+  "format": "docx",
+  "category": "thesis",
+  "languages": [
+    "el",
+    "en"
+  ],
+  "title": {
+    "el": "Πτυχιακή Εργασία",
+    "en": "Bachelor's Thesis"
+  },
+  "description": {
+    "el": "Πλήρης δομή πτυχιακής με σελίδα τίτλου, δήλωση πνευματικής ιδιοκτησίας, περιεχόμενα και 5 κεφάλαια.",
+    "en": "Complete bachelor's thesis structure with title page, declaration of authorship, table of contents and 5 chapters."
+  },
+  "tags": [
+    "πτυχιακή",
+    "thesis",
+    "undergraduate",
+    "bachelor"
+  ],
+  "sections": [
+    {
+      "el": "Σελίδα τίτλου",
+      "en": "Title page"
+    },
+    {
+      "el": "Δήλωση πνευματικής ιδιοκτησίας",
+      "en": "Declaration of authorship"
+    },
+    {
+      "el": "Περίληψη και Abstract",
+      "en": "Abstract (Greek and English)"
+    },
+    {
+      "el": "Περιεχόμενα",
+      "en": "Table of contents"
+    },
+    {
+      "el": "Εισαγωγή",
+      "en": "Introduction"
+    },
+    {
+      "el": "Θεωρητικό υπόβαθρο",
+      "en": "Theoretical background"
+    },
+    {
+      "el": "Μεθοδολογία / Υλοποίηση",
+      "en": "Methodology / Implementation"
+    },
+    {
+      "el": "Αποτελέσματα και Συζήτηση",
+      "en": "Results and Discussion"
+    },
+    {
+      "el": "Συμπεράσματα",
+      "en": "Conclusions"
+    },
+    {
+      "el": "Βιβλιογραφία και Παράρτημα",
+      "en": "References and Appendix"
+    }
+  ],
+  "paper": "A4",
+  "version": "1.0",
+  "updated": "2026-12-20"
+}

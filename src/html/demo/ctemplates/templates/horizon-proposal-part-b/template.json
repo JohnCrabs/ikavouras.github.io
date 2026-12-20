@@ -1,0 +1,50 @@
+{
+  "id": "horizon-proposal-part-b",
+  "file": "Proposal_Part_B_Template.docx",
+  "format": "docx",
+  "category": "proposal",
+  "languages": [
+    "el",
+    "en"
+  ],
+  "title": {
+    "el": "Πρόταση – Part B (Horizon Europe)",
+    "en": "Proposal – Part B (Horizon Europe)"
+  },
+  "description": {
+    "el": "Template πρότασης στη δομή Part B: Excellence, Impact, Implementation, με οδηγούς και πίνακες.",
+    "en": "Proposal template in Horizon Europe Part B structure: Excellence, Impact, Implementation, with guidance notes and tables."
+  },
+  "tags": [
+    "horizon",
+    "proposal",
+    "πρόταση",
+    "grant",
+    "funding"
+  ],
+  "sections": [
+    {
+      "el": "Στοιχεία πρότασης",
+      "en": "Proposal details"
+    },
+    {
+      "el": "Excellence",
+      "en": "Excellence"
+    },
+    {
+      "el": "Impact",
+      "en": "Impact"
+    },
+    {
+      "el": "Implementation",
+      "en": "Implementation"
+    },
+    {
+      "el": "Work plan, ρίσκα",
+      "en": "Work plan, risks"
+    }
+  ],
+  "paper": "A4",
+  "version": "1.0",
+  "updated": "2026-12-20"
+}

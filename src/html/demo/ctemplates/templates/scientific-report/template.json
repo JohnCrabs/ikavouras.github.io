@@ -1,0 +1,62 @@
+{
+  "id": "scientific-report",
+  "file": "Scientific_Report_Template.docx",
+  "format": "docx",
+  "category": "report",
+  "languages": [
+    "el",
+    "en"
+  ],
+  "title": {
+    "el": "Επιστημονική Έκθεση",
+    "en": "Scientific Report"
+  },
+  "description": {
+    "el": "Δομή IMRaD με συγγραφείς και φορείς, περίληψη και Abstract, λέξεις-κλειδιά, πίνακες και βιβλιογραφία.",
+    "en": "IMRaD structure with authors and affiliations, Greek and English abstracts, keywords, tables and references."
+  },
+  "tags": [
+    "IMRaD",
+    "paper",
+    "abstract",
+    "άρθρο",
+    "research"
+  ],
+  "sections": [
+    {
+      "el": "Περίληψη / Abstract",
+      "en": "Abstract"
+    },
+    {
+      "el": "Εισαγωγή",
+      "en": "Introduction"
+    },
+    {
+      "el": "Υλικά και Μέθοδοι",
+      "en": "Materials and Methods"
+    },
+    {
+      "el": "Αποτελέσματα",
+      "en": "Results"
+    },
+    {
+      "el": "Συζήτηση",
+      "en": "Discussion"
+    },
+    {
+      "el": "Συμπεράσματα",
+      "en": "Conclusions"
+    },
+    {
+      "el": "Ευχαριστίες",
+      "en": "Acknowledgements"
+    },
+    {
+      "el": "Βιβλιογραφία",
+      "en": "References"
+    }
+  ],
+  "paper": "A4",
+  "version": "1.0",
+  "updated": "2026-12-20"
+}

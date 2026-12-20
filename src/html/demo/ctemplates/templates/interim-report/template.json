@@ -1,0 +1,62 @@
+{
+  "id": "interim-report",
+  "file": "Interim_Report_Template.docx",
+  "format": "docx",
+  "category": "report",
+  "languages": [
+    "el",
+    "en"
+  ],
+  "title": {
+    "el": "Ενδιάμεση Έκθεση Προόδου",
+    "en": "Interim / Mid-Term Progress Report"
+  },
+  "description": {
+    "el": "Έκθεση προόδου ερευνητικού έργου με στόχους, πακέτα εργασίας, παραδοτέα, κινδύνους και οικονομική εικόνα.",
+    "en": "Progress report for a research project covering objectives, work packages, deliverables, risks and financial overview."
+  },
+  "tags": [
+    "έργο",
+    "project",
+    "report",
+    "προόδου",
+    "funding"
+  ],
+  "sections": [
+    {
+      "el": "Σύνοψη",
+      "en": "Executive Summary"
+    },
+    {
+      "el": "Στόχοι του έργου",
+      "en": "Project Objectives"
+    },
+    {
+      "el": "Πρόοδος ανά Πακέτο Εργασίας",
+      "en": "Progress per Work Package"
+    },
+    {
+      "el": "Παραδοτέα και Ορόσημα",
+      "en": "Deliverables and Milestones"
+    },
+    {
+      "el": "Αποκλίσεις και Κίνδυνοι",
+      "en": "Deviations and Risks"
+    },
+    {
+      "el": "Δημοσιεύσεις και Διάχυση",
+      "en": "Publications and Dissemination"
+    },
+    {
+      "el": "Οικονομική Εικόνα",
+      "en": "Financial Overview"
+    },
+    {
+      "el": "Επόμενα Βήματα",
+      "en": "Next Steps"
+    }
+  ],
+  "paper": "A4",
+  "version": "1.0",
+  "updated": "2026-12-20"
+}

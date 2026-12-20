@@ -1,0 +1,70 @@
+{
+  "id": "diploma-thesis",
+  "file": "Diploma_Thesis_Template.docx",
+  "format": "docx",
+  "category": "thesis",
+  "languages": [
+    "el",
+    "en"
+  ],
+  "title": {
+    "el": "Διπλωματική Εργασία",
+    "en": "Diploma / Master's Thesis"
+  },
+  "description": {
+    "el": "Δομή διπλωματικής με τριμελή επιτροπή, βιβλιογραφική ανασκόπηση, υλοποίηση, αξιολόγηση και 7 κεφάλαια.",
+    "en": "Diploma / master's thesis structure with examination committee, literature review, implementation, evaluation and 7 chapters."
+  },
+  "tags": [
+    "διπλωματική",
+    "thesis",
+    "master",
+    "msc",
+    "diploma"
+  ],
+  "sections": [
+    {
+      "el": "Σελίδα τίτλου",
+      "en": "Title page"
+    },
+    {
+      "el": "Δήλωση πνευματικής ιδιοκτησίας",
+      "en": "Declaration of authorship"
+    },
+    {
+      "el": "Περίληψη και Abstract",
+      "en": "Abstract (Greek and English)"
+    },
+    {
+      "el": "Εισαγωγή",
+      "en": "Introduction"
+    },
+    {
+      "el": "Θεωρητικό Υπόβαθρο",
+      "en": "Theoretical Background"
+    },
+    {
+      "el": "Βιβλιογραφική Ανασκόπηση",
+      "en": "Literature Review"
+    },
+    {
+      "el": "Μεθοδολογία / Σχεδιασμός",
+      "en": "Methodology / Design"
+    },
+    {
+      "el": "Υλοποίηση",
+      "en": "Implementation"
+    },
+    {
+      "el": "Αξιολόγηση και Αποτελέσματα",
+      "en": "Evaluation and Results"
+    },
+    {
+      "el": "Συμπεράσματα και Μελλοντική Εργασία",
+      "en": "Conclusions and Future Work"
+    }
+  ],
+  "paper": "A4",
+  "version": "1.0",
+  "updated": "2026-12-20"
+}
