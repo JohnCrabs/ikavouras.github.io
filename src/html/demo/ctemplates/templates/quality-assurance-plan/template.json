@@ -1,0 +1,68 @@
+{
+  "id": "quality-assurance-plan",
+  "file": "Quality_Assurance_Plan_Template.docx",
+  "format": "docx",
+  "category": "report",
+  "languages": [
+    "el",
+    "en"
+  ],
+  "title": {
+    "el": "Σχέδιο Διασφάλισης Ποιότητας",
+    "en": "Quality Assurance Plan"
+  },
+  "description": {
+    "el": "Παραδοτέο ευρωπαϊκού έργου: ρόλοι, συναντήσεις, έλεγχος ποιότητας παραδοτέων, αναφορές, κίνδυνοι και IPR.",
+    "en": "EU project deliverable: roles, meetings, deliverable quality control, reporting, risks and IPR."
+  },
+  "tags": [
+    "horizon",
+    "deliverable",
+    "quality",
+    "QAP",
+    "ποιότητα",
+    "παραδοτέο",
+    "management"
+  ],
+  "sections": [
+    {
+      "el": "Διοίκηση έργου και ρόλοι",
+      "en": "Project management and roles"
+    },
+    {
+      "el": "Συνεργασία και επικοινωνία",
+      "en": "Collaboration and communication"
+    },
+    {
+      "el": "Συναντήσεις",
+      "en": "Meetings"
+    },
+    {
+      "el": "Παραδοτέα και έλεγχος ποιότητας",
+      "en": "Deliverables and quality control"
+    },
+    {
+      "el": "Δείκτες απόδοσης",
+      "en": "KPIs and evaluation"
+    },
+    {
+      "el": "Αναφορές",
+      "en": "Reporting"
+    },
+    {
+      "el": "Διαχείριση κινδύνων",
+      "en": "Risk and issue management"
+    },
+    {
+      "el": "Διαχείριση αλλαγών",
+      "en": "Change management"
+    },
+    {
+      "el": "Πνευματική ιδιοκτησία",
+      "en": "IPR management"
+    }
+  ],
+  "paper": "A4",
+  "version": "1.0",
+  "updated": "2026-12-21"
+}

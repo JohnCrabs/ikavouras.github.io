@@ -1,0 +1,60 @@
+{
+  "id": "dissemination-communication-plan",
+  "file": "Dissemination_Communication_Plan_Template.docx",
+  "format": "docx",
+  "category": "report",
+  "languages": [
+    "el",
+    "en"
+  ],
+  "title": {
+    "el": "Σχέδιο Διάχυσης και Επικοινωνίας",
+    "en": "Dissemination and Communication Plan"
+  },
+  "description": {
+    "el": "Παραδοτέο ευρωπαϊκού έργου: στρατηγική, ομάδες-στόχοι, δείκτες, υλικό διάχυσης, δημοσιεύσεις και εκδηλώσεις.",
+    "en": "EU project deliverable: strategy, target groups, KPIs, dissemination material, publications and events."
+  },
+  "tags": [
+    "horizon",
+    "deliverable",
+    "dissemination",
+    "communication",
+    "διάχυση",
+    "επικοινωνία",
+    "παραδοτέο"
+  ],
+  "sections": [
+    {
+      "el": "Στρατηγική και οδικός χάρτης",
+      "en": "Strategy and roadmap"
+    },
+    {
+      "el": "Κοινότητα ενδιαφερομένων",
+      "en": "Stakeholder community"
+    },
+    {
+      "el": "Ψηφιακό υλικό διάχυσης",
+      "en": "Web-based material"
+    },
+    {
+      "el": "Έντυπο υλικό",
+      "en": "Printed material"
+    },
+    {
+      "el": "Δημοσιεύσεις, συνέδρια και εκδηλώσεις",
+      "en": "Publications, conferences and events"
+    },
+    {
+      "el": "Άλλες δραστηριότητες",
+      "en": "Other activities"
+    },
+    {
+      "el": "Συμπεράσματα",
+      "en": "Conclusions"
+    }
+  ],
+  "paper": "A4",
+  "version": "1.0",
+  "updated": "2026-12-21"
+}
